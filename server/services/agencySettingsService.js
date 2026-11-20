@@ -133,11 +133,13 @@ export const serializeAgencySettings = async (ownerId, doc) => {
   const companyProfile = normalizeCompanyProfile(
     doc?.companyProfile?.toObject?.() || doc?.companyProfile || {},
   );
+  const { getOptionalServices } = await import('./optionalServicesService.js');
 
   return {
     whatsappReservationNumber: doc?.whatsappReservationNumber || '',
     whatsappConfirmationNumber: doc?.whatsappConfirmationNumber || '',
     bookingSettings: normalizeBookingSettings(bookingRaw || {}),
+    optionalServices: await getOptionalServices(ownerId),
     companyProfile,
     effective: {
       reservationDial: dials.reservationDial,

@@ -3,6 +3,7 @@ import ActionMenu from './ActionMenu'
 import ContractActions from './ContractActions'
 import InspectorDock from './InspectorDock'
 import { BookingStatusBadge } from './ReservationBadges'
+import { serviceDisplayName } from '../../../../../shared/optionalServices'
 import {
   bookingPaymentFigures,
   canExtend,
@@ -359,6 +360,9 @@ const ReservationDetail = ({
               <option value="refunded">{t('admin.bookings.paymentLabels.refunded')}</option>
             </select>
           </Line>
+          <Line label={t('admin.bookings.paymentPreference')}>
+            {t(`admin.bookings.paymentPreferences.${booking.paymentPreference || 'none'}`)}
+          </Line>
         </Fold>
 
         <Fold title={t('admin.bookings.pickupLocation')}>
@@ -387,6 +391,22 @@ const ReservationDetail = ({
           {aligned?.priceBreakdown ? (
             <>
               <Line label={t('admin.bookings.rentalPrice')}>{money(currency, aligned.priceBreakdown.rentalPrice)}</Line>
+              {(aligned.priceBreakdown.pickupDeliveryFee || 0) > 0 ? (
+                <Line label={t('admin.bookings.pickupFee')}>{money(currency, aligned.priceBreakdown.pickupDeliveryFee)}</Line>
+              ) : null}
+              {(aligned.priceBreakdown.dropoffDeliveryFee || 0) > 0 ? (
+                <Line label={t('admin.bookings.dropoffFee')}>{money(currency, aligned.priceBreakdown.dropoffDeliveryFee)}</Line>
+              ) : null}
+              {(aligned.selectedExtras || []).map((extra) => (
+                <Line key={extra.key} label={serviceDisplayName(extra, language)}>
+                  {extra.includedInTotal
+                    ? money(currency, extra.amount)
+                    : t('admin.bookings.extraToConfirm')}
+                  {Number(extra.depositTotal) > 0
+                    ? ` · ${t('admin.bookings.extraDeposit')} ${money(currency, extra.depositTotal)}`
+                    : ''}
+                </Line>
+              ))}
               {(aligned.priceBreakdown.discountTotal || 0) > 0 ? (
                 <Line label={t('admin.bookings.discounts')}>−{money(currency, aligned.priceBreakdown.discountTotal)}</Line>
               ) : null}

@@ -52,6 +52,8 @@ export const buildReservationWhatsAppMessage = ({
   returnDate,
   price,
   priceBreakdown,
+  paymentPreference = '',
+  selectedExtras = [],
   currency = 'MAD',
   notes = '',
 }) => {
@@ -74,6 +76,29 @@ export const buildReservationWhatsAppMessage = ({
     );
   } else {
     lines.push(`Total: ${currency}${price ?? '—'}`);
+  }
+
+  const preference = String(paymentPreference || '').trim();
+  if (preference) {
+    const labels = {
+      tpe: 'Card terminal (TPE)',
+      bank_transfer: 'Bank transfer',
+      cash: 'Cash',
+    };
+    lines.push(`Payment preference: ${labels[preference] || preference} (not paid online)`);
+  }
+
+  const extras = Array.isArray(selectedExtras) ? selectedExtras : [];
+  for (const extra of extras) {
+    const label = extra.name || extra.key || 'Extra';
+    const qty = Number(extra.quantity) > 1 ? ` x${extra.quantity}` : '';
+    const charge = extra.includedInTotal
+      ? `${currency}${extra.amount ?? 0}`
+      : 'price to confirm';
+    lines.push(`Extra: ${label}${qty} — ${charge}`);
+    if (Number(extra.depositTotal) > 0) {
+      lines.push(`Deposit (not in total): ${currency}${extra.depositTotal}`);
+    }
   }
 
   if (notes?.trim()) lines.push(`Notes: ${notes.trim()}`);

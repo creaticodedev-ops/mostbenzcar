@@ -163,6 +163,16 @@ export const buildGuestReservationWaUrl = (reservation, { currency = 'MAD', dial
     `Return: ${formatDateTime(reservation.returnDate)} — ${reservation.returnLocation || '—'}`,
     `Total: ${currency}${reservation.price ?? '—'}`,
   ]
+  if (reservation.paymentPreference) {
+    lines.push(`Payment preference: ${reservation.paymentPreference}`)
+  }
+  const extras = Array.isArray(reservation.selectedExtras) ? reservation.selectedExtras : []
+  for (const extra of extras) {
+    const name = extra.name || extra.key || 'Extra'
+    const qty = Number(extra.quantity) > 1 ? ` x${extra.quantity}` : ''
+    const charge = extra.includedInTotal ? `${currency}${extra.amount ?? 0}` : 'to confirm'
+    lines.push(`Extra: ${name}${qty} — ${charge}`)
+  }
   if (reservation.notes?.trim()) lines.push(`Notes: ${reservation.notes.trim()}`)
   return buildWaMeUrl(lines.join('\n'), dial || reservation.whatsappDial || getAgencyWhatsAppDial())
 }

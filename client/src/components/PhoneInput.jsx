@@ -26,6 +26,8 @@ const PhoneInput = ({
     numberInputProps={{
       className: `${defaultInputClass} ${inputClassName}`.trim(),
       required,
+      autoComplete: 'tel',
+      inputMode: 'tel',
       placeholder,
     }}
   />

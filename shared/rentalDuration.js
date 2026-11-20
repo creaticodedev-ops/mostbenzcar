@@ -10,6 +10,8 @@
  * Client and server must import this module — do not reimplement the formula.
  */
 
+import { includedServicesTotal, repriceStoredExtras } from './optionalServices.js';
+
 export const RENTAL_DAY_MS = 24 * 60 * 60 * 1000;
 export const RENTAL_GRACE_MS = 4 * 60 * 60 * 1000;
 
@@ -75,9 +77,19 @@ export const cloneBookingCommercials = (booking) => {
     pricingSnapshot: snap && typeof snap === 'object'
       ? {
           ...snap,
-          extras: snap.extras && typeof snap.extras === 'object' ? { ...snap.extras } : snap.extras,
+          extras: snap.extras && typeof snap.extras === 'object'
+            ? {
+                ...snap.extras,
+                services: Array.isArray(snap.extras.services)
+                  ? snap.extras.services.map((service) => ({ ...service }))
+                  : snap.extras.services,
+              }
+            : snap.extras,
         }
       : snap,
+    selectedExtras: Array.isArray(booking.selectedExtras)
+      ? booking.selectedExtras.map((service) => ({ ...service }))
+      : booking.selectedExtras,
   };
 };
 
@@ -113,8 +125,13 @@ export const alignBookingCommercials = (booking) => {
   const extraDriverFee = extraPerDay > 0 && extraEnabled
     ? toMoney(extraPerDay * days)
     : toMoney(pb.extraDriverFee);
+  const storedServices = Array.isArray(booking.selectedExtras) && booking.selectedExtras.length
+    ? booking.selectedExtras
+    : (Array.isArray(pb.optionalServices) ? pb.optionalServices : []);
+  const repricedServices = storedServices.length ? repriceStoredExtras(storedServices, days) : [];
+  const servicesTotal = includedServicesTotal(repricedServices);
   const discountTotal = toMoney(pb.discountTotal);
-  const subtotal = toMoney(rentalPrice + pickupFee + dropoffFee + extraDriverFee);
+  const subtotal = toMoney(rentalPrice + pickupFee + dropoffFee + extraDriverFee + servicesTotal);
   const total = toMoney(Math.max(0, subtotal - discountTotal));
 
   const lineItems = Array.isArray(pb.lineItems)
@@ -133,6 +150,15 @@ export const alignBookingCommercials = (booking) => {
             meta: { ...(item.meta || {}), days },
           };
         }
+        if (item?.type === 'optional_service' && repricedServices.length) {
+          const match = repricedServices.find((service) => service.key === item.meta?.key);
+          if (!match) return item;
+          return {
+            ...item,
+            amount: match.includedInTotal ? match.amount : 0,
+            meta: { ...(item.meta || {}), quantity: match.quantity, days },
+          };
+        }
         return item;
       })
     : pb.lineItems;
@@ -143,16 +169,23 @@ export const alignBookingCommercials = (booking) => {
     pricePerDay,
     rentalPrice,
     extraDriverFee,
+    ...(repricedServices.length
+      ? { optionalServices: repricedServices, optionalServicesTotal: servicesTotal }
+      : {}),
     subtotal,
     total,
     lineItems,
   };
+  if (repricedServices.length) booking.selectedExtras = repricedServices;
   booking.price = total;
 
   if (booking.pricingSnapshot && typeof booking.pricingSnapshot === 'object') {
     booking.pricingSnapshot.finalPrice = total;
     if (booking.pricingSnapshot.extras && extraPerDay > 0 && extraEnabled) {
       booking.pricingSnapshot.extras.extraDriverFee = extraDriverFee;
+    }
+    if (booking.pricingSnapshot.extras && repricedServices.length) {
+      booking.pricingSnapshot.extras.services = repricedServices;
     }
   }
 

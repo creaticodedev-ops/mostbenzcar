@@ -384,6 +384,7 @@ export const buildPricingSnapshot = ({
       extraDriverEnabled: Boolean(extras.extraDriverEnabled),
       extraDriverFee: toMoney(extras.extraDriverFee ?? priceBreakdown?.extraDriverFee ?? 0),
       extraDriverFeePerDay: toMoney(extras.extraDriverFeePerDay ?? 0),
+      services: Array.isArray(extras.services) ? extras.services : [],
     },
     cancellation: {
       feeType: cancellation.feeType || 'none',

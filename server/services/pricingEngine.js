@@ -13,6 +13,7 @@ export const LINE_TYPES = {
   PICKUP_DELIVERY: 'pickup_delivery',
   DROPOFF_DELIVERY: 'dropoff_delivery',
   EXTRA_DRIVER: 'extra_driver',
+  OPTIONAL_SERVICE: 'optional_service',
   DISCOUNT: 'discount',
 };
 
@@ -31,6 +32,7 @@ const toMoney = (value) => {
  * @param {number} [input.dropoffDeliveryFee=0]
  * @param {number} [input.extraDriverFee=0] total fee for rental period (not per day)
  * @param {Array<{code?:string,label:string,amount:number}>} [input.discounts=[]]
+ * @param {Array<object>} [input.serviceCharges=[]] server-priced optional services
  * @returns {object} price breakdown
  */
 export const calculateBookingPrice = ({
@@ -41,6 +43,7 @@ export const calculateBookingPrice = ({
   dropoffDeliveryFee = 0,
   extraDriverFee = 0,
   discounts = [],
+  serviceCharges = [],
 } = {}) => {
   const picked = pickupDate instanceof Date ? pickupDate : new Date(pickupDate);
   const returned = returnDate instanceof Date ? returnDate : new Date(returnDate);
@@ -51,6 +54,12 @@ export const calculateBookingPrice = ({
   const pickupFee = toMoney(pickupDeliveryFee);
   const dropoffFee = toMoney(dropoffDeliveryFee);
   const driverFee = toMoney(extraDriverFee);
+  const services = Array.isArray(serviceCharges) ? serviceCharges : [];
+  const optionalServicesTotal = toMoney(
+    services.reduce((sum, service) => (
+      sum + (service?.includedInTotal ? toMoney(service.amount) : 0)
+    ), 0),
+  );
 
   const normalizedDiscounts = (Array.isArray(discounts) ? discounts : [])
     .map((d) => ({
@@ -100,6 +109,20 @@ export const calculateBookingPrice = ({
     });
   }
 
+  for (const service of services) {
+    lineItems.push({
+      type: LINE_TYPES.OPTIONAL_SERVICE,
+      label: service.name || service.label || 'Optional service',
+      amount: service.includedInTotal ? toMoney(service.amount) : 0,
+      meta: {
+        key: service.key || '',
+        quantity: Number(service.quantity) || 1,
+        includedInTotal: Boolean(service.includedInTotal),
+        priceConfigured: Boolean(service.priceConfigured),
+      },
+    });
+  }
+
   for (const d of normalizedDiscounts) {
     lineItems.push({
       type: LINE_TYPES.DISCOUNT,
@@ -109,7 +132,7 @@ export const calculateBookingPrice = ({
     });
   }
 
-  const subtotal = toMoney(rentalPrice + pickupFee + dropoffFee + driverFee);
+  const subtotal = toMoney(rentalPrice + pickupFee + dropoffFee + driverFee + optionalServicesTotal);
   const total = toMoney(Math.max(0, subtotal - discountTotal));
 
   return {
@@ -119,6 +142,8 @@ export const calculateBookingPrice = ({
     pickupDeliveryFee: pickupFee,
     dropoffDeliveryFee: dropoffFee,
     extraDriverFee: driverFee,
+    optionalServices: services,
+    optionalServicesTotal,
     discounts: normalizedDiscounts,
     discountTotal,
     subtotal,

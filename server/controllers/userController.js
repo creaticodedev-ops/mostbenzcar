@@ -14,6 +14,7 @@ import { normalizeEmail, findUserByEmail } from '../utils/emailUtils.js';
 import { BRAND_NAME } from '../utils/brand.js';
 import { attachDisplayPromotions } from '../services/promotionDisplayService.js';
 import { getBookingSettings } from '../services/bookingSettingsService.js';
+import { getPublicOptionalServices } from '../services/optionalServicesService.js';
 import { getModelUnavailablePeriods } from '../services/availabilityService.js';
 import { parseAgencyDateTime } from '../utils/moroccoTime.js';
 
@@ -259,6 +260,7 @@ export const getCarBookingRules = async (req, res) => {
         res.json({
             success: true,
             bookingRules: rules,
+            optionalServices: await getPublicOptionalServices(car.owner),
             unavailablePeriods,
             unitCount,
             ownerId: String(car.owner),

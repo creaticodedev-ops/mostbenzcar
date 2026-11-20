@@ -8,7 +8,8 @@ import { useI18n } from '../i18n/I18nContext'
 import { getErrorMessage } from '../utils/apiError'
 import { formatLocationsDisplay, getCarLocations } from '../utils/carLocations'
 import { findDefaultLocationId } from '../utils/defaultLocation'
-import { calculateBookingPricePreview, resolveLocationDeliveryFees } from '../utils/pricing'
+import { calculateBookingPricePreview, calcRentalDays, resolveLocationDeliveryFees } from '../utils/pricing'
+import { applyServiceLines, DEFAULT_OPTIONAL_SERVICES, publicCatalog, resolveSelections } from '../../../shared/optionalServices'
 import {
   earliestReturnIsoDate,
   validateRentalDuration,
@@ -113,6 +114,8 @@ const CarDetails = () => {
     returnLocationId: '',
     notes: '',
     promoCode: '',
+    paymentPreference: '',
+    selectedExtras: [],
   })
   const [serverQuote, setServerQuote] = useState(null)
   const [promoError, setPromoError] = useState('')
@@ -120,6 +123,7 @@ const CarDetails = () => {
   // null until loaded from the owner's live bookingSettings — never assume a hardcoded minimum.
   const [bookingRules, setBookingRules] = useState(null)
   const [unavailablePeriods, setUnavailablePeriods] = useState([])
+  const [optionalServices, setOptionalServices] = useState(() => publicCatalog(DEFAULT_OPTIONAL_SERVICES))
   const [rulesLoading, setRulesLoading] = useState(true)
 
   const currency = import.meta.env.VITE_CURRENCY || 'MAD '
@@ -194,6 +198,9 @@ const CarDetails = () => {
           if (Array.isArray(rulesRes.data.unavailablePeriods)) {
             applyUnavailablePeriods(rulesRes.data.unavailablePeriods)
           }
+          if (Array.isArray(rulesRes.data.optionalServices)) {
+            setOptionalServices(rulesRes.data.optionalServices)
+          }
         }
       } finally {
         if (!cancelled) setRulesLoading(false)
@@ -213,6 +220,9 @@ const CarDetails = () => {
         if (data.success && data.bookingRules) applyBookingRules(data.bookingRules)
         if (data.success && Array.isArray(data.unavailablePeriods)) {
           applyUnavailablePeriods(data.unavailablePeriods)
+        }
+        if (data.success && Array.isArray(data.optionalServices)) {
+          setOptionalServices(data.optionalServices)
         }
       } catch {
         /* keep last known rules */
@@ -411,12 +421,14 @@ const CarDetails = () => {
           returnLocationId: form.returnLocationId,
           promoCode: form.promoCode,
           email: form.email,
+          selectedExtras: form.selectedExtras,
         })
         if (cancelled) return
         if (data.success) {
           setServerQuote(data)
           setPromoError('')
           if (data.bookingSettings) applyBookingRules(data.bookingSettings)
+          if (Array.isArray(data.optionalServices)) setOptionalServices(data.optionalServices)
         } else {
           setServerQuote(null)
           if (data.code === 'DATES_UNAVAILABLE') {
@@ -490,28 +502,33 @@ const CarDetails = () => {
     form.returnLocationId,
     form.promoCode,
     form.email,
+    form.selectedExtras,
     durationCheck.code,
   ])
 
+  const serviceLines = useMemo(() => {
+    const pickup = toDateTimeLocal(pickupDate)
+    const ret = toDateTimeLocal(returnDate)
+    return resolveSelections(optionalServices, form.selectedExtras, calcRentalDays(pickup, ret))
+  }, [optionalServices, form.selectedExtras, pickupDate, returnDate])
+
   const priceBreakdown = useMemo(() => {
+    let base
     if (durationError || minRentalDays == null) {
-      return {
-        ...(localPreview || {}),
-        ready: false,
-        pricePerDay: car?.pricePerDay,
-      }
+      base = { ...(localPreview || {}), ready: false, pricePerDay: car?.pricePerDay }
+    } else if (serverQuote?.priceBreakdown) {
+      base = { ...serverQuote.priceBreakdown, ready: true, pricePerDay: car?.pricePerDay }
+    } else if (localPreview?.ready && durationCheck.ok) {
+      base = localPreview
+    } else {
+      base = { ...(localPreview || {}), ready: false, pricePerDay: car?.pricePerDay }
     }
-    if (serverQuote?.priceBreakdown) {
-      return {
-        ...serverQuote.priceBreakdown,
-        ready: true,
-        pricePerDay: car?.pricePerDay,
-      }
-    }
-    // Local preview only after live rules confirm the duration is valid.
-    if (localPreview?.ready && durationCheck.ok) return localPreview
-    return { ...(localPreview || {}), ready: false, pricePerDay: car?.pricePerDay }
-  }, [serverQuote, localPreview, car, durationError, minRentalDays, durationCheck.ok])
+    const priced = (!optionalServices.length && (form.selectedExtras || []).length)
+      ? (base.optionalServices || [])
+      : serviceLines
+    const next = applyServiceLines(base, priced)
+    return base?.ready ? next : { ...next, ready: false }
+  }, [serverQuote, localPreview, car, durationError, minRentalDays, durationCheck.ok, serviceLines, optionalServices.length, form.selectedExtras])
 
   const submitReservation = async ({ channel = 'whatsapp' } = {}) => {
     if (submitting || submitted) return
@@ -616,6 +633,8 @@ const CarDetails = () => {
         notes: form.notes,
         promoCode: form.promoCode,
         channel,
+        paymentPreference: form.paymentPreference,
+        selectedExtras: form.selectedExtras,
       })
 
       if (data.success) {
@@ -634,6 +653,8 @@ const CarDetails = () => {
           returnLocation: returnLoc ? `${returnLoc.name} - ${returnLoc.address}` : '',
           channel: data.channel || channel,
           notes: form.notes,
+          paymentPreference: data.paymentPreference || form.paymentPreference,
+          selectedExtras: data.selectedExtras || data.priceBreakdown?.optionalServices || [],
           whatsappUrl: data.whatsappUrl || null,
           whatsappDial: data.whatsappDial || null,
         }
@@ -690,7 +711,7 @@ const CarDetails = () => {
           hoursEnd: data.bookingSettings?.pickupHoursEnd,
           fallback: data.message,
         })
-        toast.error(msg)
+        toast.error(data.code === 'PAYMENT_PREFERENCE' ? t('carDetails.paymentRequired') : msg)
       }
     } catch (error) {
       waTab?.close()
@@ -710,7 +731,7 @@ const CarDetails = () => {
         hoursEnd: payload.bookingSettings?.pickupHoursEnd || pickupHoursEnd,
         fallback: getErrorMessage(error),
       })
-      toast.error(msg)
+      toast.error(payload.code === 'PAYMENT_PREFERENCE' ? t('carDetails.paymentRequired') : msg)
     } finally {
       setSubmitting(false)
     }
@@ -958,6 +979,8 @@ const CarDetails = () => {
             rulesLoading={rulesLoading || minRentalDays == null}
             promoError={promoError}
             quoting={quoting}
+            language={language}
+            optionalServices={optionalServices}
           />
         </aside>
       </div>
@@ -966,7 +989,8 @@ const CarDetails = () => {
         <p className="cd-dock-price">
           <span className="cd-dock-name">{displayName}</span>
           <span>
-            <strong>{currency}{dailyPrice}</strong> {t('carDetails.perDay')}
+            <strong>{priceBreakdown?.ready ? `${currency}${priceBreakdown.total}` : `${currency}${dailyPrice}`}</strong>
+            {priceBreakdown?.ready ? '' : ` ${t('carDetails.perDay')}`}
           </span>
         </p>
         <button type="button" onClick={scrollToBooking} className="cd-dock-cta booking-tap" tabIndex={showDock ? 0 : -1}>

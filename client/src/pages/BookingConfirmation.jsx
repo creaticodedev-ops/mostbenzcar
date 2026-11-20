@@ -3,6 +3,7 @@ import { Link, useLocation, Navigate } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import { useI18n } from '../i18n/I18nContext'
 import { useAppContext } from '../context/AppContext'
+import { serviceDisplayName } from '../../../shared/optionalServices'
 import { booking } from '../components/ui/bookingUi'
 import NoIndexHead from '../seo/NoIndexHead'
 
@@ -55,6 +56,17 @@ const BreakdownRows = ({ breakdown, currency, t }) => {
             <span className="font-medium tabular-nums">−{currency}{breakdown.discountTotal}</span>
           </li>
         )}
+        {(breakdown.optionalServices || []).map((line) => (
+          <li key={line.key} className="flex justify-between gap-3 text-muted">
+            <span>
+              {serviceDisplayName(line, language)}
+              {Number(line.quantity) > 1 ? ` × ${line.quantity}` : ''}
+            </span>
+            <span className="font-medium tabular-nums text-ink">
+              {line.includedInTotal ? `${currency}${line.amount}` : t('confirmation.pricePending')}
+            </span>
+          </li>
+        ))}
       </ul>
       <div className="flex items-center justify-between gap-3 bg-ink px-4 py-3.5 text-white">
         <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">{t('confirmation.total')}</span>
@@ -68,7 +80,7 @@ const BreakdownRows = ({ breakdown, currency, t }) => {
 
 const BookingConfirmation = () => {
   const { state: routeState } = useLocation()
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const { currency } = useAppContext()
 
   const state = useMemo(() => {
@@ -123,7 +135,22 @@ const BookingConfirmation = () => {
               <Row label={`${t('confirmation.dropoff')}:`} value={state.returnLocation} />
               <Row label={`${t('confirmation.from')}:`} value={state.pickupDate ? formatDisplay(state.pickupDate) : '—'} />
               <Row label={`${t('confirmation.until')}:`} value={state.returnDate ? formatDisplay(state.returnDate) : '—'} />
+              {state.paymentPreference ? (
+                <Row
+                  label={`${t('confirmation.paymentPreference')}:`}
+                  value={
+                    state.paymentPreference === 'tpe'
+                      ? t('carDetails.paymentTpe')
+                      : state.paymentPreference === 'bank_transfer'
+                        ? t('carDetails.paymentTransfer')
+                        : state.paymentPreference === 'cash'
+                          ? t('carDetails.paymentCash')
+                          : state.paymentPreference
+                  }
+                />
+              ) : null}
             </dl>
+            <p className="text-xs leading-relaxed text-muted">{t('confirmation.noOnlinePayment')}</p>
 
             {state.priceBreakdown ? (
               <BreakdownRows breakdown={state.priceBreakdown} currency={currency} t={t} />

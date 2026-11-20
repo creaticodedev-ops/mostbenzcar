@@ -17,6 +17,8 @@ import {
 } from './promotionService.js';
 import { AGENCY_TIMEZONE } from '../utils/moroccoTime.js';
 import { calcRentalDays } from '../utils/helpers.js';
+import { getOptionalServices } from './optionalServicesService.js';
+import { repriceStoredExtras, resolveSelections, publicCatalog } from '../../shared/optionalServices.js';
 
 /**
  * @returns {{
@@ -42,6 +44,10 @@ export const buildAuthoritativeQuote = async ({
   secondDriverEnabled = false,
   /** When true, invalid promo codes fail the quote. When false, ignore bad codes (preview). */
   requireValidPromoCode = true,
+  /** Public selections: [{ key, quantity }]. Amounts on these objects are ignored. */
+  selectedExtras = [],
+  /** Frozen lines already stored on a booking. When an array, catalog prices are not re-read. */
+  frozenExtras = null,
 } = {}) => {
   const settings = await getBookingSettings(ownerId);
   const rules = assertBookingRules(settings, pickupDate, returnDate);
@@ -67,6 +73,14 @@ export const buildAuthoritativeQuote = async ({
 
   const days = calcRentalDays(pickupDate, returnDate);
   const extraDriverFee = computeExtraDriverFee(settings, days, secondDriverEnabled);
+  let optionalCatalog = null;
+  let serviceLines;
+  if (Array.isArray(frozenExtras)) {
+    serviceLines = repriceStoredExtras(frozenExtras, days);
+  } else {
+    optionalCatalog = await getOptionalServices(ownerId);
+    serviceLines = resolveSelections(optionalCatalog, selectedExtras, days);
+  }
 
   const { pickupDeliveryFee, dropoffDeliveryFee } = resolveLocationDeliveryFees(pickupLoc, returnLoc);
   const baseBreakdown = calculateBookingPrice({
@@ -77,6 +91,7 @@ export const buildAuthoritativeQuote = async ({
     dropoffDeliveryFee,
     extraDriverFee,
     discounts: [],
+    serviceCharges: serviceLines,
   });
 
   const resolved = await resolvePromotionsForBooking({
@@ -114,6 +129,7 @@ export const buildAuthoritativeQuote = async ({
       label: d.label,
       amount: d.amount,
     })),
+    serviceCharges: serviceLines,
   });
 
   priceBreakdown.discounts = resolved.discounts.map((d, i) => ({
@@ -133,6 +149,7 @@ export const buildAuthoritativeQuote = async ({
       extraDriverEnabled: Boolean(secondDriverEnabled),
       extraDriverFee,
       extraDriverFeePerDay: settings.extraDriverFeePerDay,
+      services: serviceLines,
     },
     cancellation: {
       feeType: settings.cancellationFeeType,
@@ -152,6 +169,8 @@ export const buildAuthoritativeQuote = async ({
     pricingSnapshot,
     applied,
     promoMessage: resolved.message,
+    selectedExtras: serviceLines,
+    optionalServices: optionalCatalog ? publicCatalog(optionalCatalog) : undefined,
   };
 };
 

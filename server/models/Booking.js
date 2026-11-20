@@ -1,6 +1,38 @@
 import mongoose from "mongoose";
 const { ObjectId } = mongoose.Schema.Types;
 
+const localeTextSchema = new mongoose.Schema(
+  {
+    fr: { type: String, default: '' },
+    en: { type: String, default: '' },
+    es: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
+const selectedExtraSchema = new mongoose.Schema(
+  {
+    key: { type: String, default: '' },
+    icon: { type: String, default: 'plus' },
+    name: { type: String, default: '' },
+    names: { type: localeTextSchema, default: () => ({}) },
+    description: { type: String, default: '' },
+    descriptions: { type: localeTextSchema, default: () => ({}) },
+    conditions: { type: String, default: '' },
+    conditionTexts: { type: localeTextSchema, default: () => ({}) },
+    pricingType: { type: String, default: 'fixed' },
+    unitPrice: { type: Number, default: null },
+    quantity: { type: Number, default: 1 },
+    amount: { type: Number, default: 0 },
+    deposit: { type: Number, default: null },
+    depositTotal: { type: Number, default: 0 },
+    includedInTotal: { type: Boolean, default: false },
+    requiresConfirmation: { type: Boolean, default: false },
+    priceConfigured: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
 const bookingSchema = new mongoose.Schema({
   reservationId: { type: String, unique: true, sparse: true, index: true },
   car: { type: ObjectId, ref: "Car", required: true },
@@ -40,6 +72,8 @@ const bookingSchema = new mongoose.Schema({
     pickupDeliveryFee: { type: Number, default: 0 },
     dropoffDeliveryFee: { type: Number, default: 0 },
     extraDriverFee: { type: Number, default: 0 },
+    optionalServicesTotal: { type: Number, default: 0 },
+    optionalServices: { type: [selectedExtraSchema], default: undefined },
     discountTotal: { type: Number, default: 0 },
     subtotal: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
@@ -72,6 +106,7 @@ const bookingSchema = new mongoose.Schema({
       extraDriverEnabled: { type: Boolean, default: false },
       extraDriverFee: { type: Number, default: 0 },
       extraDriverFeePerDay: { type: Number, default: 0 },
+      services: { type: [selectedExtraSchema], default: undefined },
     },
     cancellation: {
       feeType: { type: String, default: "none" },
@@ -175,6 +210,17 @@ const bookingSchema = new mongoose.Schema({
     enum: ["pending", "paid", "failed", "refunded"],
     default: "pending",
   },
+  /**
+   * How the customer prefers to pay. This is not a payment and never marks the
+   * reservation as paid — staff still record money through the existing ledger.
+   */
+  paymentPreference: {
+    type: String,
+    enum: ["", "tpe", "bank_transfer", "cash"],
+    default: "",
+  },
+  /** Frozen optional services chosen by the customer. Prices were computed on the server. */
+  selectedExtras: { type: [selectedExtraSchema], default: undefined },
   /**
    * Installments collected against this reservation.
    * Sum feeds completion.amountPaid; remaining is max(0, price − paid).

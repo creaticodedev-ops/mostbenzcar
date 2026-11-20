@@ -3,6 +3,39 @@ import { OFFICIAL_COMPANY_PROFILE } from '../services/companyBrandingService.js'
 
 const { ObjectId } = mongoose.Schema.Types;
 
+const localeTextSchema = new mongoose.Schema(
+  {
+    fr: { type: String, default: '', maxlength: 1000 },
+    en: { type: String, default: '', maxlength: 1000 },
+    es: { type: String, default: '', maxlength: 1000 },
+  },
+  { _id: false },
+);
+
+const optionalServiceSchema = new mongoose.Schema(
+  {
+    key: { type: String, required: true, maxlength: 48 },
+    icon: { type: String, default: 'plus', maxlength: 32 },
+    name: { type: localeTextSchema, default: () => ({}) },
+    description: { type: localeTextSchema, default: () => ({}) },
+    conditions: { type: localeTextSchema, default: () => ({}) },
+    pricingType: {
+      type: String,
+      enum: ['fixed', 'per_day', 'quote'],
+      default: 'fixed',
+    },
+    /** null = not configured. Never invent a charge. */
+    price: { type: Number, default: null },
+    /** Refundable deposit. Not included in the rental total. */
+    deposit: { type: Number, default: null },
+    maxQuantity: { type: Number, default: 1, min: 1, max: 8 },
+    active: { type: Boolean, default: true },
+    available: { type: Boolean, default: true },
+    requiresConfirmation: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
 const bookingSettingsSchema = new mongoose.Schema(
   {
     minRentalDays: { type: Number, default: 1, min: 1, max: 365 },
@@ -74,6 +107,9 @@ const agencySettingsSchema = new mongoose.Schema(
     whatsappReservationNumber: { type: String, default: '' },
     whatsappConfirmationNumber: { type: String, default: '' },
     bookingSettings: { type: bookingSettingsSchema, default: () => ({}) },
+    /** False until an admin saves the catalog. Readers then use the built-in Jawaz and baby-seat entries. */
+    optionalServicesConfigured: { type: Boolean, default: false },
+    optionalServices: { type: [optionalServiceSchema], default: undefined },
     companyProfile: { type: companyProfileSchema, default: () => ({ ...OFFICIAL_COMPANY_PROFILE }) },
   },
   { timestamps: true },

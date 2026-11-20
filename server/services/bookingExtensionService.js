@@ -10,6 +10,7 @@ import ExportTemplate from '../models/ExportTemplate.js';
 import Payment from '../models/Payment.js';
 import Invoice from '../models/Invoice.js';
 import { calculateBookingPrice } from './pricingEngine.js';
+import { repriceStoredExtras } from '../../shared/optionalServices.js';
 import { isCarAvailableForDates } from './availabilityService.js';
 import { assertBookingRules, getBookingSettings } from './bookingSettingsService.js';
 import { buildPricingSnapshot } from './promotionService.js';
@@ -178,6 +179,8 @@ export const buildExtendedBreakdown = (booking, newReturnDate) => {
     }
   }
 
+  const serviceLines = repriceStoredExtras(booking.selectedExtras || [], newDays);
+
   const priceBreakdown = calculateBookingPrice({
     pricePerDay,
     pickupDate: booking.pickupDate,
@@ -186,6 +189,7 @@ export const buildExtendedBreakdown = (booking, newReturnDate) => {
     dropoffDeliveryFee: dropoffFee,
     extraDriverFee,
     discounts: frozenDiscounts,
+    serviceCharges: serviceLines,
   });
 
   priceBreakdown.discounts = frozenDiscounts.map((d, i) => ({
@@ -555,6 +559,8 @@ export const applyBookingExtension = async (
   booking.returnDate = preview.newReturnDate;
   booking.priceBreakdown = preview.priceBreakdown;
   booking.price = preview.newPrice;
+  booking.selectedExtras = preview.priceBreakdown.optionalServices || booking.selectedExtras;
+  if (booking.selectedExtras?.length) booking.markModified('selectedExtras');
   const mileage = { ...(booking.pricingSnapshot?.mileage || {}) };
   if (Number(mileage.limitKmPerDay) > 0) {
     mileage.includedKm = Number(mileage.limitKmPerDay) * preview.newDays;
@@ -568,6 +574,7 @@ export const applyBookingExtension = async (
       ),
       extraDriverFee: preview.priceBreakdown.extraDriverFee,
       extraDriverFeePerDay: booking.pricingSnapshot?.extras?.extraDriverFeePerDay || 0,
+      services: preview.priceBreakdown.optionalServices || booking.selectedExtras || [],
     },
     cancellation: booking.pricingSnapshot?.cancellation || {},
     mileage,

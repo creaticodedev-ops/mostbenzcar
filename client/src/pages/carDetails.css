@@ -938,7 +938,7 @@
 
 @media (min-width: 1024px) {
   .cd-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 25.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 32rem);
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       'head book'
@@ -993,7 +993,7 @@
 
 @media (min-width: 1280px) {
   .cd-layout {
-    grid-template-columns: minmax(0, 1fr) 27rem;
+    grid-template-columns: minmax(0, 1fr) 34rem;
     column-gap: 3.5rem;
   }
 
@@ -1016,5 +1016,18 @@
 
   .cd-price-row {
     justify-content: flex-end;
+  }
+}
+
+@media (min-width: 1440px) {
+  .cd-layout {
+    grid-template-columns: minmax(0, 1fr) 36rem;
+    column-gap: 4rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .cd-layout {
+    grid-template-columns: minmax(0, 1.15fr) 38rem;
   }
 }

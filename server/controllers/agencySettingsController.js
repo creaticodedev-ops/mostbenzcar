@@ -5,6 +5,7 @@ import {
   updateCompanyProfile,
 } from '../services/agencySettingsService.js';
 import { updateBookingSettings } from '../services/bookingSettingsService.js';
+import { updateOptionalServices } from '../services/optionalServicesService.js';
 import { logAudit } from '../utils/adminOps.js';
 import { cleanupUploadedFile } from '../middleware/multer.js';
 import {
@@ -52,6 +53,10 @@ export const updateAgencySettings = async (req, res) => {
     if (body.bookingSettings && typeof body.bookingSettings === 'object') {
       // updateBookingSettings re-reads Mongo and throws if nothing persisted.
       bookingUpdated = await updateBookingSettings(ownerId, body.bookingSettings);
+    }
+
+    if (Array.isArray(body.optionalServices)) {
+      await updateOptionalServices(ownerId, body.optionalServices);
     }
 
     if (body.companyProfile && typeof body.companyProfile === 'object') {

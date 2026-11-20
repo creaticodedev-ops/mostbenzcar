@@ -6,12 +6,14 @@ import {
   escapeRegex,
   isValidEmail,
   parseDateRange,
+  calcRentalDays,
 } from "../utils/helpers.js";
 import { upsertGuestFromBooking, refreshGuestStats } from "../services/guestCrm.js";
 import { createNotification, logAudit } from "../utils/adminOps.js";
 import GuestCustomer from "../models/GuestCustomer.js";
 import PickupLocation from "../models/PickupLocation.js";
 import { buildGuestToAgencyWhatsAppUrl } from "../services/whatsappNotify.js";
+import { normalizePaymentPreference, repriceStoredExtras } from "../../shared/optionalServices.js";
 import { resolveWhatsAppDials } from "../services/agencySettingsService.js";
 import {
   calculateBookingPrice,
@@ -266,6 +268,7 @@ export const quoteBooking = async (req, res) => {
       returnLocationId,
       promoCode = '',
       email = '',
+      selectedExtras = [],
     } = req.body || {};
 
     if (!carId || !pickupDate || !returnDate) {
@@ -305,6 +308,7 @@ export const quoteBooking = async (req, res) => {
       customerEmail: String(email || '').trim().toLowerCase(),
       secondDriverEnabled: Boolean(req.body?.secondDriverEnabled || req.body?.secondDriver?.enabled),
       requireValidPromoCode: Boolean(String(promoCode || '').trim()),
+      selectedExtras,
     });
 
     if (!quote.ok) {
@@ -369,6 +373,7 @@ export const quoteBooking = async (req, res) => {
         extraDriverFeePerDay: quote.settings.extraDriverFeePerDay,
       },
       promoMessage: quote.promoMessage,
+      ...(Array.isArray(quote.optionalServices) ? { optionalServices: quote.optionalServices } : {}),
     });
   } catch (error) {
     console.error('[quoteBooking]', error.message);
@@ -392,6 +397,8 @@ export const createBooking = async (req, res) => {
       notes,
       channel: requestChannel,
       promoCode = '',
+      paymentPreference: requestedPreference,
+      selectedExtras = [],
     } = req.body;
 
     const isWhatsApp = requestChannel === 'whatsapp' || req.body.viaWhatsApp === true;
@@ -415,6 +422,15 @@ export const createBooking = async (req, res) => {
     const phoneCheck = normalizeToE164(phone);
     if (!phoneCheck.valid) {
       return res.status(400).json({ success: false, message: phoneCheck.message });
+    }
+
+    const paymentPreference = normalizePaymentPreference(requestedPreference);
+    if (!paymentPreference) {
+      return res.status(400).json({
+        success: false,
+        code: 'PAYMENT_PREFERENCE',
+        message: 'Please choose how you would like to pay',
+      });
     }
 
     const dates = parseDateRange(pickupDate, returnDate);
@@ -501,6 +517,7 @@ export const createBooking = async (req, res) => {
       promoCode,
       customerEmail: email.trim().toLowerCase(),
       requireValidPromoCode: true,
+      selectedExtras,
     });
     if (!quote.ok) {
       return res.status(400).json({
@@ -582,6 +599,8 @@ export const createBooking = async (req, res) => {
         pickupLocationId: pickupLoc?._id || null,
         returnLocationId: returnLoc?._id || null,
         notes: notes || '',
+        paymentPreference,
+        selectedExtras: quote.selectedExtras || [],
         paymentStatus: 'pending',
         status: 'pending',
         channel: isWhatsApp ? 'whatsapp' : 'online',
@@ -654,6 +673,8 @@ export const createBooking = async (req, res) => {
           returnDate: booking.returnDate,
           price: booking.price,
           priceBreakdown: booking.priceBreakdown,
+          paymentPreference: booking.paymentPreference,
+          selectedExtras: booking.selectedExtras,
           notes: booking.notes,
         },
         whatsappDial,
@@ -672,6 +693,8 @@ export const createBooking = async (req, res) => {
       price,
       priceBreakdown,
       pricingSnapshot,
+      paymentPreference,
+      selectedExtras: quote.selectedExtras || [],
       ...(whatsappUrl ? { whatsappUrl } : {}),
       ...(whatsappDial ? { whatsappDial } : {}),
     });
@@ -827,6 +850,7 @@ export const createWalkInBooking = async (req, res) => {
       customerEmail: guestEmail,
       secondDriverEnabled: Boolean(secondDriver?.enabled),
       requireValidPromoCode: true,
+      selectedExtras: req.body?.selectedExtras || [],
     });
     if (!quote.ok) {
       return res.status(400).json({
@@ -906,6 +930,8 @@ export const createWalkInBooking = async (req, res) => {
       pickupLocationId: pickupLoc?._id || null,
       returnLocationId: returnLoc?._id || null,
       notes: notes || '',
+      paymentPreference: normalizePaymentPreference(req.body?.paymentPreference),
+      selectedExtras: quote.selectedExtras || [],
       nationality: nationality || '',
       dateOfBirth: dateOfBirth || '',
       customerAddress: customerAddress || '',
@@ -1567,6 +1593,7 @@ export const updateBooking = async (req, res) => {
             secondDriver?.enabled ?? booking.secondDriver?.enabled,
           ),
           requireValidPromoCode: false,
+          frozenExtras: Array.isArray(booking.selectedExtras) ? booking.selectedExtras : [],
         });
         if (!quote.ok) {
           return res.status(400).json({ success: false, message: quote.message });
@@ -1574,6 +1601,7 @@ export const updateBooking = async (req, res) => {
         booking.priceBreakdown = quote.priceBreakdown;
         booking.price = quote.price;
         booking.pricingSnapshot = quote.pricingSnapshot;
+        booking.selectedExtras = quote.selectedExtras || [];
         booking.pendingExpiresAt = pendingExpiresAtFromSettings(quote.settings, booking.createdAt || new Date());
       } else {
         const frozenDiscounts = (booking.priceBreakdown?.discounts || []).map((d) => ({
@@ -1589,6 +1617,10 @@ export const updateBooking = async (req, res) => {
             ?? booking.pricingSnapshot?.extraDriverFee
             ?? 0,
         ) || 0;
+        const serviceLines = repriceStoredExtras(
+          booking.selectedExtras || [],
+          calcRentalDays(booking.pickupDate, booking.returnDate),
+        );
 
         const priceBreakdown = calculateBookingPrice({
           pricePerDay: carDoc.pricePerDay,
@@ -1598,6 +1630,7 @@ export const updateBooking = async (req, res) => {
           dropoffDeliveryFee: dropoffFee,
           extraDriverFee: frozenExtraDriverFee,
           discounts: frozenDiscounts,
+          serviceCharges: serviceLines,
         });
         priceBreakdown.discounts = frozenDiscounts.map((d, i) => ({
           ...priceBreakdown.discounts[i],
@@ -1607,12 +1640,20 @@ export const updateBooking = async (req, res) => {
         }));
         booking.priceBreakdown = priceBreakdown;
         booking.price = priceBreakdown.total;
+        if (serviceLines.length) booking.selectedExtras = serviceLines;
         booking.pricingSnapshot = buildPricingSnapshot({
           priceBreakdown,
           discounts: frozenDiscounts,
-          extras: booking.pricingSnapshot?.extras || {
-            extraDriverEnabled: frozenExtraDriverFee > 0,
+          extras: {
+            ...(booking.pricingSnapshot?.extras || {
+              extraDriverEnabled: frozenExtraDriverFee > 0,
+              extraDriverFee: frozenExtraDriverFee,
+            }),
+            extraDriverEnabled: Boolean(
+              booking.pricingSnapshot?.extras?.extraDriverEnabled || frozenExtraDriverFee > 0,
+            ),
             extraDriverFee: frozenExtraDriverFee,
+            services: serviceLines,
           },
           cancellation: booking.pricingSnapshot?.cancellation || {},
           mileage: booking.pricingSnapshot?.mileage || {},

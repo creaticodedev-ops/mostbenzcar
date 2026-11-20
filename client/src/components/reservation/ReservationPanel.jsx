@@ -4,6 +4,10 @@ import PhoneInput, { isPhoneValid } from '../PhoneInput'
 import LocationSelect from './LocationSelect'
 import ReservationDateTimes from './ReservationDateTimes'
 import BookingStepper from './BookingStepper'
+import BookingExtras from './BookingExtras'
+import PaymentChoice from './PaymentChoice'
+import PriceLedger from './PriceLedger'
+import { serviceDisplayName } from '../../../../shared/optionalServices'
 import { WhatsAppButton } from '../forms/PremiumFormUI'
 import { booking } from '../ui/bookingUi'
 
@@ -12,13 +16,17 @@ const fieldInput =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-const Label = ({ children, htmlFor }) => (
-  <label htmlFor={htmlFor} className={`mb-2 block ${booking.label}`}>
-    {children}
+const Label = ({ children, htmlFor, hint }) => (
+  <label htmlFor={htmlFor} className={`mb-2 flex items-baseline justify-between gap-3 ${booking.label}`}>
+    <span>{children}</span>
+    {hint ? <span className="text-[10px] font-medium normal-case tracking-normal text-muted/80">{hint}</span> : null}
   </label>
 )
 
 const IconWrap = ({ children }) => <span className={booking.iconWrap}>{children}</span>
+
+const shell = (invalid) =>
+  `${booking.fieldShell}${invalid ? ' border-red-400 focus-within:border-red-400 focus-within:shadow-[0_0_0_4px_rgba(220,38,38,0.12)]' : ''}`
 
 const Icons = {
   user: (
@@ -47,12 +55,6 @@ const Icons = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6z" />
     </svg>
   ),
-  pin: (
-    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-    </svg>
-  ),
   warn: (
     <svg className="mt-px h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" aria-hidden>
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -60,140 +62,30 @@ const Icons = {
   ),
 }
 
-const fade = {
-  hidden: { opacity: 0, y: 12 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] },
-  }),
-}
+const SectionHead = ({ title, subtitle }) => (
+  <header className="mb-3">
+    <h3 className="font-display text-[1.35rem] font-medium leading-tight text-ink">{title}</h3>
+    {subtitle ? <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{subtitle}</p> : null}
+  </header>
+)
 
-function BookingSummary({ breakdown, currency, t, car, pickupLabel, returnLabel, daysLabel, dateError = '', minRentalDays = 0, rulesLoading = false }) {
-  const ready = breakdown?.ready
-
-  return (
-    <div className="overflow-hidden rounded-2xl border border-borderColor/70 bg-light/60">
-      <div className="flex items-start justify-between gap-3 border-b border-borderColor/60 px-4 py-4 sm:px-5">
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{t('carDetails.summaryTitle')}</p>
-          <p className="mt-1.5 font-display text-xl font-medium leading-none text-ink truncate sm:text-[1.35rem]">
-            {car.brand} {car.model}
-          </p>
-          {ready && daysLabel ? <p className="mt-1.5 text-xs text-muted">{daysLabel}</p> : null}
-          {!ready && !rulesLoading && minRentalDays > 1 ? (
-            <p className="mt-1.5 text-xs text-muted">{t('carDetails.minRentalGuide', { days: minRentalDays })}</p>
-          ) : null}
-          {rulesLoading ? (
-            <p className="mt-1.5 text-xs text-muted">{t('carDetails.rulesLoading')}</p>
-          ) : null}
-        </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">{t('carDetails.rateLabel')}</p>
-          <p className="mt-1 text-sm font-semibold text-ink">
-            {currency}{car.pricePerDay}
-            <span className="text-xs font-normal text-muted">{t('carDetails.perDay')}</span>
-          </p>
-        </div>
-      </div>
-
-      {dateError ? (
-        <p className="px-4 py-5 text-sm leading-relaxed text-red-700 sm:px-5" role="alert">{dateError}</p>
-      ) : !ready ? (
-        <p className="px-4 py-5 text-sm leading-relaxed text-muted sm:px-5">{t('carDetails.priceHint')}</p>
-      ) : (
-        <ul className="space-y-3 px-4 py-4 text-sm sm:px-5">
-          <li className="flex justify-between gap-3 text-muted">
-            <span>{t('carDetails.rentalPrice')}</span>
-            <span className="font-medium tabular-nums text-ink">{currency}{breakdown.rentalPrice}</span>
-          </li>
-          <li className="flex justify-between gap-3 text-muted">
-            <span>{t('carDetails.pickupDeliveryFee')}</span>
-            <span className="font-medium tabular-nums text-ink">
-              {breakdown.pickupDeliveryFee <= 0 ? t('carDetails.free') : `${currency}${breakdown.pickupDeliveryFee}`}
-            </span>
-          </li>
-          <li className="flex justify-between gap-3 text-muted">
-            <span>{t('carDetails.dropoffDeliveryFee')}</span>
-            <span className="font-medium tabular-nums text-ink">
-              {breakdown.dropoffDeliveryFee <= 0 ? t('carDetails.free') : `${currency}${breakdown.dropoffDeliveryFee}`}
-            </span>
-          </li>
-          {(breakdown.extraDriverFee || 0) > 0 && (
-            <li className="flex justify-between gap-3 text-muted">
-              <span>{t('carDetails.extraDriverFee')}</span>
-              <span className="font-medium tabular-nums text-ink">{currency}{breakdown.extraDriverFee}</span>
-            </li>
-          )}
-          {breakdown.discountTotal > 0 && (
-            <li className="flex justify-between gap-3 text-emerald-700">
-              <span>{t('carDetails.discounts')}</span>
-              <span className="font-medium tabular-nums">−{currency}{breakdown.discountTotal}</span>
-            </li>
-          )}
-        </ul>
-      )}
-
-      {pickupLabel && returnLabel && (
-        <div className="space-y-2 border-t border-borderColor/60 px-4 py-3.5 text-xs leading-relaxed text-muted sm:px-5">
-          <p className="line-clamp-2">
-            <span className="font-semibold text-ink/80">{t('carDetails.pickupLocation')}: </span>
-            {pickupLabel}
-          </p>
-          <p className="line-clamp-2">
-            <span className="font-semibold text-ink/80">{t('carDetails.dropoffLocation')}: </span>
-            {returnLabel}
-          </p>
-        </div>
-      )}
-
-      <div className="flex items-end justify-between gap-3 bg-ink px-4 py-4 text-white sm:px-5">
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{t('carDetails.finalTotal')}</p>
-          <p className="mt-1 text-xs text-white/55">{t('carDetails.noHiddenFees')}</p>
-        </div>
-        <p className="font-display text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums sm:text-3xl">
-          {ready ? `${currency}${breakdown.total}` : '—'}
-        </p>
-      </div>
+const ReviewBlock = ({ title, onEdit, editLabel, children }) => (
+  <section className="border-t border-borderColor/70 py-3.5 first:border-t-0 first:pt-0">
+    <div className="mb-2 flex items-center justify-between gap-3">
+      <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{title}</h3>
+      <button type="button" onClick={onEdit} className="text-[11px] font-semibold text-primary cursor-pointer hover:underline">
+        {editLabel}
+      </button>
     </div>
-  )
-}
+    <div className="space-y-1 text-sm leading-relaxed text-ink/85">{children}</div>
+  </section>
+)
 
-/** Read-only echo of step 2, shown on the confirmation step where the inputs are gone. */
-function ContactRecap({ form, t, onEdit }) {
-  const rows = [
-    { icon: Icons.user, value: form.fullName },
-    { icon: Icons.phone, value: form.phone },
-    { icon: Icons.mail, value: form.email },
-    form.promoCode ? { icon: Icons.tag, value: form.promoCode } : null,
-    form.notes ? { icon: Icons.note, value: form.notes } : null,
-  ].filter(Boolean)
-
-  return (
-    <div className="rounded-2xl border border-borderColor/70 bg-white p-4 sm:p-5">
-      <div className="mb-3.5 flex items-center justify-between gap-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-          {t('carDetails.contactRecap')}
-        </p>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="rounded-lg px-1 text-[11px] font-semibold text-primary transition hover:underline cursor-pointer"
-        >
-          {t('carDetails.editStep')}
-        </button>
-      </div>
-      <ul className="space-y-2.5">
-        {rows.map((row, i) => (
-          <li key={i} className="flex items-start gap-2.5 text-sm text-ink/80">
-            <span className="mt-px text-muted">{row.icon}</span>
-            <span className="min-w-0 break-words">{row.value}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+const preferenceLabel = (value, t) => {
+  if (value === 'tpe') return t('carDetails.paymentTpe')
+  if (value === 'bank_transfer') return t('carDetails.paymentTransfer')
+  if (value === 'cash') return t('carDetails.paymentCash')
+  return ''
 }
 
 export default function ReservationPanel({
@@ -212,6 +104,8 @@ export default function ReservationPanel({
   submitting,
   onWhatsAppSubmit,
   t,
+  language = 'fr',
+  optionalServices = [],
   formatFeeLabel,
   minDate,
   minRentalDays = null,
@@ -238,9 +132,10 @@ export default function ReservationPanel({
 
   const steps = useMemo(
     () => [
-      { key: 'trip', label: t('carDetails.tripDetails') },
-      { key: 'contact', label: t('carDetails.contactInfo') },
-      { key: 'confirm', label: t('carDetails.confirmation') },
+      { key: 'trip', label: t('carDetails.stepTrip') },
+      { key: 'options', label: t('carDetails.stepOptions') },
+      { key: 'contact', label: t('carDetails.stepContact') },
+      { key: 'review', label: t('carDetails.stepReview') },
     ],
     [t],
   )
@@ -256,7 +151,6 @@ export default function ReservationPanel({
     [bookableLocations, formatFeeLabel],
   )
 
-  // What still blocks each step. Empty string means the step is satisfied.
   const tripIssue = useMemo(() => {
     if (rulesLoading) return t('carDetails.rulesLoading')
     if (!pickupDate || !returnDate) return t('carDetails.datesRequired')
@@ -265,14 +159,20 @@ export default function ReservationPanel({
     return ''
   }, [rulesLoading, pickupDate, returnDate, dateError, form.pickupLocationId, form.returnLocationId, t])
 
-  const contactIssue = useMemo(() => {
-    if (!String(form.fullName || '').trim()) return t('carDetails.nameRequired')
-    if (!isPhoneValid(form.phone)) return t('carDetails.invalidPhone')
-    if (!EMAIL_RE.test(String(form.email || '').trim())) return t('carDetails.emailRequired')
-    return ''
-  }, [form.fullName, form.phone, form.email, t])
+  const paymentIssue = form.paymentPreference ? '' : t('carDetails.paymentRequired')
 
-  const currentIssue = step === 0 ? tripIssue : step === 1 ? contactIssue : ''
+  const nameInvalid = !String(form.fullName || '').trim()
+  const phoneInvalid = !isPhoneValid(form.phone)
+  const emailInvalid = !EMAIL_RE.test(String(form.email || '').trim())
+  const contactIssue = nameInvalid
+    ? t('carDetails.nameRequired')
+    : phoneInvalid
+      ? t('carDetails.invalidPhone')
+      : emailInvalid
+        ? t('carDetails.emailRequired')
+        : ''
+
+  const currentIssue = step === 0 ? tripIssue : step === 1 ? paymentIssue : step === 2 ? contactIssue : ''
 
   useEffect(() => {
     setShowIssue(false)
@@ -282,8 +182,6 @@ export default function ReservationPanel({
     if (!currentIssue) setShowIssue(false)
   }, [currentIssue])
 
-  // Bring the panel back into view when advancing on a phone, but leave the
-  // desktop sticky column alone.
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true
@@ -309,103 +207,107 @@ export default function ReservationPanel({
     if (step < lastStep) goTo(step + 1)
   }
 
-  // Enter inside a field advances instead of firing an incomplete request.
   const onFormSubmit = (event) => {
     event.preventDefault()
     if (step < lastStep) {
       goNext()
       return
     }
-    if (submitting || !ready) return
+    if (submitting || !ready || tripIssue || contactIssue || paymentIssue) {
+      setShowIssue(true)
+      return
+    }
     onWhatsAppSubmit(event)
   }
 
-  const daysLabel =
-    ready && priceBreakdown.days > 0
-      ? t('carDetails.rentalDays', {
-          days: priceBreakdown.days,
-          rate: `${currency}${priceBreakdown.pricePerDay}`,
-        })
-      : ''
+  const setExtra = (key, quantity) => {
+    setForm((current) => {
+      const rest = (current.selectedExtras || []).filter((item) => item.key !== key)
+      if (quantity > 0) rest.push({ key, quantity })
+      return { ...current, selectedExtras: rest }
+    })
+  }
+
+  const daysLabel = ready && priceBreakdown.days > 0
+    ? t('carDetails.rentalDays', {
+      days: priceBreakdown.days,
+      rate: `${currency}${priceBreakdown.pricePerDay}`,
+    })
+    : ''
 
   const pickupShort = pickupLoc ? formatFeeLabel(pickupLoc) : ''
   const returnShort = returnLoc ? formatFeeLabel(returnLoc) : ''
+  const selectedLines = Array.isArray(priceBreakdown?.optionalServices) ? priceBreakdown.optionalServices : []
 
   const slide = reduceMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, x: 24 },
-        animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: -24, position: 'absolute' },
-      }
+      initial: { opacity: 0, y: 10 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: -8 },
+    }
+
+  const showFieldError = showIssue && step === 2
 
   return (
     <Motion.div
       initial="hidden"
       animate="show"
-      className="lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100svh-6.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-2"
+      className="lg:sticky lg:top-[5.5rem] lg:self-start"
     >
       <div ref={cardRef} className="cd-panel">
-        {/* Header */}
         <div className="cd-panel-head">
-          <Motion.div variants={fade} custom={0} className="relative">
-            <p className="cd-panel-eyebrow">
-              <span aria-hidden="true" />
-              {t('carDetails.bookingTitle')}
-            </p>
-            <h2 className="cd-panel-title">{t('carDetails.bookingHeadline')}</h2>
-            <p className="mt-2 max-w-[22rem] text-[13px] leading-relaxed text-muted">{t('carDetails.bookingSubtitle')}</p>
-          </Motion.div>
-
-          <Motion.ul variants={fade} custom={1} className="relative mt-4 flex flex-wrap gap-x-4 gap-y-2">
+          <p className="cd-panel-eyebrow">
+            <span aria-hidden="true" />
+            {t('carDetails.bookingTitle')}
+          </p>
+          <h2 className="cd-panel-title">{t('carDetails.bookingHeadline')}</h2>
+          <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted">{t('carDetails.bookingSubtitle')}</p>
+          <ul className="relative mt-4 flex flex-wrap gap-x-4 gap-y-2">
             {[t('carDetails.trustNoCard'), t('carDetails.trustInstant'), t('carDetails.trustBestPrice')].map((item) => (
-              <li
-                key={item}
-                className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-ink/75"
-              >
+              <li key={item} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink/75">
                 <svg className="h-3.5 w-3.5 text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
                   <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                 </svg>
                 {item}
               </li>
             ))}
-          </Motion.ul>
-
-          <Motion.div variants={fade} custom={2} className="relative mt-5">
+          </ul>
+          <div className="relative mt-5">
             <BookingStepper steps={steps} current={step} furthest={furthest} onStepSelect={goTo} />
-          </Motion.div>
+          </div>
         </div>
 
-        <form onSubmit={onFormSubmit} className="px-5 py-5 sm:px-7 sm:py-6">
-          <div className="relative">
-            <AnimatePresence initial={false} mode="wait">
-              <Motion.div
-                key={steps[step].key}
-                initial={slide.initial}
-                animate={slide.animate}
-                exit={slide.exit}
-                transition={{ duration: reduceMotion ? 0.15 : 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full space-y-5"
-              >
-                {step === 0 ? (
-                  <>
-                    <ReservationDateTimes
-                      pickupDate={pickupDate}
-                      returnDate={returnDate}
-                      setPickupDate={setPickupDate}
-                      setReturnDate={setReturnDate}
-                      minDate={minDate}
-                      minRentalDays={minRentalDays}
-                      maxRentalDays={maxRentalDays}
-                      advanceBookingDays={advanceBookingDays}
-                      pickupHoursStart={pickupHoursStart}
-                      pickupHoursEnd={pickupHoursEnd}
-                      returnHoursStart={returnHoursStart}
-                      returnHoursEnd={returnHoursEnd}
-                      unavailablePeriods={unavailablePeriods}
-                      rulesLoading={rulesLoading}
-                      dateError={dateError}
-                    />
+        <form onSubmit={onFormSubmit} className="px-5 py-5 sm:px-7 sm:py-6" noValidate>
+          <AnimatePresence initial={false} mode="wait">
+            <Motion.div
+              key={steps[step].key}
+              initial={slide.initial}
+              animate={slide.animate}
+              exit={slide.exit}
+              transition={{ duration: reduceMotion ? 0.12 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              {step === 0 ? (
+                <>
+                  <ReservationDateTimes
+                    pickupDate={pickupDate}
+                    returnDate={returnDate}
+                    setPickupDate={setPickupDate}
+                    setReturnDate={setReturnDate}
+                    minDate={minDate}
+                    minRentalDays={minRentalDays}
+                    maxRentalDays={maxRentalDays}
+                    advanceBookingDays={advanceBookingDays}
+                    pickupHoursStart={pickupHoursStart}
+                    pickupHoursEnd={pickupHoursEnd}
+                    returnHoursStart={returnHoursStart}
+                    returnHoursEnd={returnHoursEnd}
+                    unavailablePeriods={unavailablePeriods}
+                    rulesLoading={rulesLoading}
+                    dateError={dateError}
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <Label>{t('carDetails.pickupLocation')}</Label>
                       <LocationSelect
@@ -426,158 +328,204 @@ export default function ReservationPanel({
                         placeholder={t('carDetails.selectDropoff')}
                       />
                     </div>
-                  </>
-                ) : null}
+                  </div>
+                </>
+              ) : null}
 
-                {step === 1 ? (
-                  <>
-                    <div>
-                      <Label htmlFor="fullName">{t('carDetails.fullName')}</Label>
-                      <div className={booking.fieldShell}>
-                        <IconWrap>{Icons.user}</IconWrap>
-                        <input
-                          id="fullName"
-                          type="text"
-                          className={fieldInput}
-                          value={form.fullName}
-                          onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                          autoComplete="name"
-                          placeholder={t('carDetails.fullNamePlaceholder')}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="phone">{t('carDetails.phone')}</Label>
-                      <div
-                        className={`${booking.fieldShell} [&_.PhoneInputInput]:!h-full [&_.PhoneInputInput]:!border-0 [&_.PhoneInputInput]:!bg-transparent [&_.PhoneInputInput]:!px-0 [&_.PhoneInputInput]:!shadow-none [&_.PhoneInputInput]:!text-[15px] [&_.PhoneInputCountry]:!pl-0`}
-                      >
-                        <IconWrap>{Icons.phone}</IconWrap>
-                        <div className="min-w-0 flex-1">
-                          <PhoneInput
-                            id="phone"
-                            value={form.phone}
-                            onChange={(phone) => setForm({ ...form, phone })}
-                            inputClassName="!h-full !py-0"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="email">{t('carDetails.email')}</Label>
-                      <div className={booking.fieldShell}>
-                        <IconWrap>{Icons.mail}</IconWrap>
-                        <input
-                          id="email"
-                          type="email"
-                          className={fieldInput}
-                          value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          autoComplete="email"
-                          placeholder={t('carDetails.emailPlaceholder')}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="promoCode">{t('carDetails.promoCode')}</Label>
-                      <div className={booking.fieldShell}>
-                        <IconWrap>{Icons.tag}</IconWrap>
-                        <input
-                          id="promoCode"
-                          type="text"
-                          className={`${fieldInput} uppercase`}
-                          value={form.promoCode || ''}
-                          onChange={(e) => setForm({ ...form, promoCode: e.target.value.toUpperCase() })}
-                          autoComplete="off"
-                          placeholder={t('carDetails.promoCodePlaceholder')}
-                        />
-                      </div>
-                      {quoting && (
-                        <p className="mt-1.5 text-[11px] text-muted">{t('carDetails.promoChecking')}</p>
-                      )}
-                      {promoError && form.promoCode ? (
-                        <p className="mt-1.5 text-[11px] text-red-600">{promoError}</p>
-                      ) : null}
-                      {!promoError && (priceBreakdown?.discountTotal || 0) > 0 && (
-                        <p className="mt-1.5 text-[11px] text-emerald-700">
-                          {t('carDetails.promoApplied', {
-                            amount: `${currency}${priceBreakdown.discountTotal}`,
-                          })}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="notes">{t('carDetails.notes')}</Label>
-                      <div className={`${booking.fieldShell} h-auto min-h-[6.5rem] items-start py-3`}>
-                        <IconWrap>{Icons.note}</IconWrap>
-                        <textarea
-                          id="notes"
-                          rows={3}
-                          className={`${fieldInput} min-h-[4.5rem] resize-none leading-relaxed py-1`}
-                          value={form.notes}
-                          onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                          placeholder={t('carDetails.notesPlaceholder')}
-                        />
-                      </div>
-                    </div>
-                  </>
-                ) : null}
+              {step === 1 ? (
+                <>
+                  <section>
+                    <SectionHead title={t('carDetails.extrasTitle')} subtitle={t('carDetails.extrasSubtitle')} />
+                    <BookingExtras
+                      services={optionalServices}
+                      selected={form.selectedExtras || []}
+                      currency={currency}
+                      language={language}
+                      t={t}
+                      onChange={setExtra}
+                    />
+                  </section>
+                  <section>
+                    <SectionHead title={t('carDetails.paymentTitle')} subtitle={t('carDetails.paymentSubtitle')} />
+                    <PaymentChoice
+                      value={form.paymentPreference}
+                      onChange={(paymentPreference) => setForm({ ...form, paymentPreference })}
+                      t={t}
+                      invalid={showIssue && Boolean(paymentIssue)}
+                    />
+                  </section>
+                </>
+              ) : null}
 
-                {step === 2 ? (
-                  <>
-                    {tripIssue ? (
-                      <div className={`${booking.notice} ${booking.noticeError}`} role="alert">
-                        {Icons.warn}
-                        <span className="min-w-0">
-                          {tripIssue}{' '}
-                          <button
-                            type="button"
-                            onClick={() => goTo(0)}
-                            className="font-semibold underline cursor-pointer"
-                          >
-                            {t('carDetails.tripDetails')}
-                          </button>
-                        </span>
+              {step === 2 ? (
+                <>
+                  <div>
+                    <Label htmlFor="fullName" hint={t('carDetails.requiredMark')}>{t('carDetails.fullName')}</Label>
+                    <div className={shell(showFieldError && nameInvalid)}>
+                      <IconWrap>{Icons.user}</IconWrap>
+                      <input
+                        id="fullName"
+                        type="text"
+                        className={fieldInput}
+                        value={form.fullName}
+                        onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                        autoComplete="name"
+                        autoCapitalize="words"
+                        placeholder={t('carDetails.fullNamePlaceholder')}
+                        aria-invalid={showFieldError && nameInvalid}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.nameHint')}</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="phone" hint={t('carDetails.requiredMark')}>{t('carDetails.phone')}</Label>
+                    <div className={`${shell(showFieldError && phoneInvalid)} [&_.PhoneInputInput]:!h-full [&_.PhoneInputInput]:!border-0 [&_.PhoneInputInput]:!bg-transparent [&_.PhoneInputInput]:!px-0 [&_.PhoneInputInput]:!shadow-none [&_.PhoneInputInput]:!text-[15px] [&_.PhoneInputCountry]:!pl-0`}>
+                      <IconWrap>{Icons.phone}</IconWrap>
+                      <div className="min-w-0 flex-1">
+                        <PhoneInput
+                          id="phone"
+                          value={form.phone}
+                          onChange={(phone) => setForm({ ...form, phone })}
+                          inputClassName="!h-full !py-0"
+                        />
                       </div>
+                    </div>
+                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.phoneHint')}</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="email" hint={t('carDetails.requiredMark')}>{t('carDetails.email')}</Label>
+                    <div className={shell(showFieldError && emailInvalid)}>
+                      <IconWrap>{Icons.mail}</IconWrap>
+                      <input
+                        id="email"
+                        type="email"
+                        inputMode="email"
+                        className={fieldInput}
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        autoComplete="email"
+                        placeholder={t('carDetails.emailPlaceholder')}
+                        aria-invalid={showFieldError && emailInvalid}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.emailHint')}</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="promoCode" hint={t('carDetails.optionalField')}>{t('carDetails.promoCode')}</Label>
+                    <div className={booking.fieldShell}>
+                      <IconWrap>{Icons.tag}</IconWrap>
+                      <input
+                        id="promoCode"
+                        type="text"
+                        className={`${fieldInput} uppercase`}
+                        value={form.promoCode || ''}
+                        onChange={(e) => setForm({ ...form, promoCode: e.target.value.toUpperCase() })}
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder={t('carDetails.promoCodePlaceholder')}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.promoHint')}</p>
+                    {quoting ? <p className="mt-1 text-[11px] text-muted">{t('carDetails.promoChecking')}</p> : null}
+                    {promoError && form.promoCode ? <p className="mt-1 text-[11px] text-red-600">{promoError}</p> : null}
+                    {!promoError && (priceBreakdown?.discountTotal || 0) > 0 ? (
+                      <p className="mt-1 text-[11px] text-emerald-700">
+                        {t('carDetails.promoApplied', { amount: `${currency}${priceBreakdown.discountTotal}` })}
+                      </p>
                     ) : null}
-                    <BookingSummary
+                  </div>
+                  <div>
+                    <Label htmlFor="notes" hint={t('carDetails.optionalField')}>{t('carDetails.notes')}</Label>
+                    <div className={`${booking.fieldShell} h-auto min-h-[5.5rem] items-start py-3`}>
+                      <IconWrap>{Icons.note}</IconWrap>
+                      <textarea
+                        id="notes"
+                        rows={2}
+                        className={`${fieldInput} min-h-[3.5rem] resize-none py-1 leading-relaxed`}
+                        value={form.notes}
+                        onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                        placeholder={t('carDetails.notesPlaceholder')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : null}
+
+              {step === 3 ? (
+                <div>
+                  <SectionHead title={t('carDetails.reviewTitle')} subtitle={t('carDetails.reviewSubtitle')} />
+                  {tripIssue ? (
+                    <div className={`mb-3 ${booking.notice} ${booking.noticeError}`} role="alert">
+                      {Icons.warn}
+                      <button type="button" onClick={() => goTo(0)} className="min-w-0 text-left underline cursor-pointer">{tripIssue}</button>
+                    </div>
+                  ) : null}
+                  <ReviewBlock title={t('carDetails.sectionTrip')} onEdit={() => goTo(0)} editLabel={t('carDetails.editStep')}>
+                    <p className="font-medium text-ink">{car.brand} {car.model}</p>
+                    <p>{daysLabel || t('carDetails.priceHint')}</p>
+                  </ReviewBlock>
+                  <ReviewBlock title={t('carDetails.sectionLocations')} onEdit={() => goTo(0)} editLabel={t('carDetails.editStep')}>
+                    <p>{t('carDetails.pickupLocation')}: {pickupShort || '—'}</p>
+                    <p>{t('carDetails.dropoffLocation')}: {returnShort || '—'}</p>
+                  </ReviewBlock>
+                  <ReviewBlock title={t('carDetails.sectionExtras')} onEdit={() => goTo(1)} editLabel={t('carDetails.editStep')}>
+                    {selectedLines.length ? selectedLines.map((line) => (
+                      <p key={line.key}>
+                        {serviceDisplayName(line, language)}
+                        {Number(line.quantity) > 1 ? ` × ${line.quantity}` : ''}
+                        {' · '}
+                        {line.includedInTotal ? `${currency}${line.amount}` : t('carDetails.pricePending')}
+                      </p>
+                    )) : <p className="text-muted">{t('carDetails.noExtras')}</p>}
+                  </ReviewBlock>
+                  <ReviewBlock title={t('carDetails.sectionPayment')} onEdit={() => goTo(1)} editLabel={t('carDetails.editStep')}>
+                    <p>{preferenceLabel(form.paymentPreference, t) || t('carDetails.paymentRequired')}</p>
+                  </ReviewBlock>
+                  <ReviewBlock title={t('carDetails.sectionContact')} onEdit={() => goTo(2)} editLabel={t('carDetails.editStep')}>
+                    <p>{form.fullName}</p>
+                    <p>{form.phone}</p>
+                    <p className="break-all">{form.email}</p>
+                    {form.notes ? <p className="text-muted">{form.notes}</p> : null}
+                  </ReviewBlock>
+                  <div className="mt-4">
+                    <PriceLedger
                       breakdown={ready ? priceBreakdown : { ...priceBreakdown, ready: false }}
                       currency={currency}
                       t={t}
+                      language={language}
                       car={car}
-                      pickupLabel={pickupShort}
-                      returnLabel={returnShort}
                       daysLabel={daysLabel}
-                      dateError={dateError}
-                      minRentalDays={minRentalDays || 0}
-                      rulesLoading={rulesLoading}
                     />
-                    <ContactRecap form={form} t={t} onEdit={() => goTo(1)} />
-                  </>
-                ) : null}
-              </Motion.div>
-            </AnimatePresence>
-          </div>
+                  </div>
+                </div>
+              ) : null}
+            </Motion.div>
+          </AnimatePresence>
+
+          {step < lastStep && ready ? (
+            <div className={`mt-6 ${quoting ? 'opacity-80' : ''}`}>
+              <PriceLedger breakdown={priceBreakdown} currency={currency} t={t} language={language} compact />
+            </div>
+          ) : null}
 
           {showIssue && currentIssue ? (
-            <div className={`mt-5 ${booking.notice} ${booking.noticeError}`} role="alert">
+            <div className={`mt-4 ${booking.notice} ${booking.noticeError}`} role="alert">
               {Icons.warn}
               <span className="min-w-0">{currentIssue}</span>
             </div>
           ) : null}
 
-          {/* Actions — sticky on mobile for thumb reach */}
-          <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-borderColor/70 bg-white/95 px-5 pt-4 backdrop-blur-md booking-safe-bottom sm:static sm:mx-0 sm:mt-7 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <div className="sticky bottom-0 z-10 -mx-5 mt-5 border-t border-borderColor/70 bg-white/95 px-5 pt-4 backdrop-blur-md booking-safe-bottom sm:-mx-7 sm:px-7 lg:static lg:mx-0 lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             {step < lastStep && ready ? (
-              <div className="mb-3 flex items-baseline justify-between gap-3 rounded-2xl bg-light/70 px-3.5 py-2.5">
+              <div className="mb-3 flex items-baseline justify-between gap-3 lg:hidden">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-                  {t('carDetails.finalTotal')}
+                  {t('carDetails.estimatedTotal')}
                 </span>
-                <span className="font-display text-lg font-semibold tabular-nums text-ink">
+                <span className="font-display text-xl font-semibold tabular-nums text-ink">
                   {currency}{priceBreakdown.total}
                 </span>
               </div>
             ) : null}
-
             <div className={step > 0 ? 'flex items-center gap-3' : ''}>
               {step > 0 ? (
                 <button
@@ -606,27 +554,16 @@ export default function ReservationPanel({
                 </button>
               ) : (
                 <WhatsAppButton
-                  disabled={submitting || !ready}
-                  className="booking-tap !h-12 w-full !rounded-2xl !py-0 !text-[15px] !font-semibold !shadow-[0_14px_36px_-14px_rgba(37,211,102,0.7)] active:scale-[0.99] transition-transform"
+                  disabled={submitting || !ready || Boolean(tripIssue || contactIssue || paymentIssue)}
+                  className="booking-tap !h-12 w-full !rounded-2xl !py-0 !text-[15px] !font-semibold active:scale-[0.99] transition-transform"
                 >
-                  {submitting ? t('carDetails.submitting') : t('carDetails.whatsappReserve')}
+                  {submitting ? t('carDetails.submitting') : t('carDetails.submitRequest')}
                 </WhatsAppButton>
               )}
             </div>
-
-            {step < lastStep ? (
-              <p className="mt-3.5 flex items-center justify-center gap-1.5 text-[12px] text-muted/80">
-                <svg className="h-3.5 w-3.5 text-primary/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {t('carDetails.takesTwoMinutes')}
-              </p>
-            ) : (
-              <>
-                <p className="mt-3 text-center text-xs leading-relaxed text-muted">{t('carDetails.whatsappHint')}</p>
-                <p className="mt-1 text-center text-[11px] text-muted/70">{t('carDetails.noCard')}</p>
-              </>
-            )}
+            <p className="mt-3 text-center text-[12px] leading-relaxed text-muted">
+              {step < lastStep ? t('carDetails.takesTwoMinutes') : t('carDetails.requestHint')}
+            </p>
           </div>
         </form>
       </div>

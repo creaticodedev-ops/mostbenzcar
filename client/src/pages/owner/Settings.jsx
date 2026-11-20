@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
 import BookingSettingsPanel from './settings/BookingSettingsPanel'
+import OptionalServicesPanel from './settings/OptionalServicesPanel'
 import PromotionsPanel from './settings/PromotionsPanel'
 import WhatsAppSettingsPanel from './settings/WhatsAppSettingsPanel'
 import GeneralSettingsPanel from './settings/GeneralSettingsPanel'
@@ -24,6 +25,7 @@ const Settings = () => {
   const [form, setForm] = useState(emptyWhatsApp)
   const [effective, setEffective] = useState({ reservationDial: '', confirmationDial: '' })
   const [bookingSettings, setBookingSettings] = useState(null)
+  const [optionalServices, setOptionalServices] = useState([])
   const [companyProfile, setCompanyProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -58,6 +60,7 @@ const Settings = () => {
         confirmationDial: s.effective?.confirmationDial || '',
       })
       setBookingSettings(s.bookingSettings || null)
+      setOptionalServices(Array.isArray(s.optionalServices) ? s.optionalServices : [])
       setCompanyProfile(s.companyProfile || null)
     } catch (err) {
       const msg = getErrorMessage(err)
@@ -143,12 +146,20 @@ const Settings = () => {
           ) : (
             <>
               {tab === 'booking' && (
-                <BookingSettingsPanel
-                  axios={axios}
-                  initial={bookingSettings}
-                  t={t}
-                  onSaved={(saved) => setBookingSettings(saved)}
-                />
+                <>
+                  <BookingSettingsPanel
+                    axios={axios}
+                    initial={bookingSettings}
+                    t={t}
+                    onSaved={(saved) => setBookingSettings(saved)}
+                  />
+                  <OptionalServicesPanel
+                    axios={axios}
+                    initial={optionalServices}
+                    t={t}
+                    onSaved={setOptionalServices}
+                  />
+                </>
               )}
               {tab === 'promotions' && (
                 <PromotionsPanel axios={axios} t={t} currency={currency || 'MAD '} />
