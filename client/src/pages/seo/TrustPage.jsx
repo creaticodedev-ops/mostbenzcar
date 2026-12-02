@@ -49,35 +49,45 @@ const TrustPage = ({ slug: slugProp }) => {
         <section className="mt-10 rounded-2xl border border-borderColor/80 bg-white p-5 text-sm leading-relaxed text-muted">
           <h2 className="text-xl font-semibold text-ink">Liens directs</h2>
           <ul className="mt-3 space-y-2">
-            <li>
-              <a className="text-primary hover:underline" href={`tel:${NAP.telephone}`} data-analytics-source="contact_page">
-                Téléphone {NAP.telephoneDisplay}
-              </a>
-            </li>
-            <li>
-              <a className="text-primary hover:underline" href={`mailto:${NAP.email}`} data-analytics-source="contact_page">
-                {NAP.email}
-              </a>
-            </li>
-            <li>
-              <a
-                className="text-primary hover:underline"
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Instagram HDN Car
-              </a>
-            </li>
+            {NAP.telephone ? (
+              <li>
+                <a className="text-primary hover:underline" href={`tel:${NAP.telephone}`} data-analytics-source="contact_page">
+                  Téléphone {NAP.telephoneDisplay}
+                </a>
+              </li>
+            ) : null}
+            {NAP.email ? (
+              <li>
+                <a className="text-primary hover:underline" href={`mailto:${NAP.email}`} data-analytics-source="contact_page">
+                  {NAP.email}
+                </a>
+              </li>
+            ) : null}
+            {INSTAGRAM_URL ? (
+              <li>
+                <a
+                  className="text-primary hover:underline"
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Instagram
+                </a>
+              </li>
+            ) : null}
             <li>
               <Link className="text-primary hover:underline" to="/cars">
                 Catalogue de location
               </Link>
             </li>
           </ul>
-          <p className="mt-4">
-            {NAP.streetAddress}, {NAP.addressLocality}, Maroc
-          </p>
+          {NAP.streetAddress || NAP.addressLocality ? (
+            <p className="mt-4">
+              {[NAP.streetAddress, NAP.addressLocality, 'Maroc'].filter(Boolean).join(', ')}
+            </p>
+          ) : (
+            <p className="mt-4">Les coordonnées de l’agence seront publiées dès confirmation.</p>
+          )}
         </section>
       ) : null}
     </SeoPageShell>

@@ -6,6 +6,7 @@ import { useAppContext } from '../context/AppContext'
 import { serviceDisplayName } from '../../../shared/optionalServices'
 import { booking } from '../components/ui/bookingUi'
 import NoIndexHead from '../seo/NoIndexHead'
+import './carDetails.css'
 
 const formatDisplay = (value) => {
   if (!value) return '—'
@@ -21,7 +22,7 @@ const Row = ({ label, value }) => (
   </div>
 )
 
-const BreakdownRows = ({ breakdown, currency, t }) => {
+const BreakdownRows = ({ breakdown, currency, t, language }) => {
   if (!breakdown) return null
 
   return (
@@ -102,7 +103,7 @@ const BookingConfirmation = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className={`page-pad page-shell mt-8 sm:mt-14 ${booking.pageBottom}`}
+      className={`cd-confirm page-pad page-shell mt-8 sm:mt-14 ${booking.pageBottom}`}
     >
       <NoIndexHead title="Confirmation de réservation" />
       <div className="mx-auto max-w-xl">
@@ -153,7 +154,7 @@ const BookingConfirmation = () => {
             <p className="text-xs leading-relaxed text-muted">{t('confirmation.noOnlinePayment')}</p>
 
             {state.priceBreakdown ? (
-              <BreakdownRows breakdown={state.priceBreakdown} currency={currency} t={t} />
+              <BreakdownRows breakdown={state.priceBreakdown} currency={currency} t={t} language={language} />
             ) : state.price != null ? (
               <p className="rounded-2xl bg-light px-4 py-3 text-sm ring-1 ring-borderColor/70">
                 <span className="font-medium text-ink">{t('confirmation.total')}: </span>
@@ -169,6 +170,11 @@ const BookingConfirmation = () => {
             <Link to="/" className={`${booking.btnSecondary} w-full sm:w-auto booking-tap`}>
               {t('confirmation.backHome')}
             </Link>
+            {state.whatsappUrl ? (
+              <a href={state.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${booking.btnSecondary} w-full sm:w-auto booking-tap`}>
+                {t('confirmation.whatsapp')}
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

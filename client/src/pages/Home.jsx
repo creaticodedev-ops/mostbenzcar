@@ -3,11 +3,14 @@ import Hero from '../components/Hero'
 import SeoHead from '../seo/SeoHead'
 import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from '../seo/jsonLd'
 
-const FeaturedSection = lazy(() => import('../components/FeaturedSection'))
-const JourneyComposer = lazy(() => import('../components/JourneyComposer'))
+const FleetShowcase = lazy(() => import('../components/FleetShowcase'))
+const VehicleCatalog = lazy(() => import('../components/VehicleCatalog'))
 const Testimonial = lazy(() => import('../components/Testimonial'))
 const WhyChoose = lazy(() => import('../components/WhyChoose'))
 const SeoHomeModule = lazy(() => import('../components/SeoHomeModule'))
+
+/** Sections after reviews stay in the codebase and can be shown again by setting this to true. */
+const SHOW_SECTIONS_AFTER_REVIEWS = false
 
 const FeaturedFallback = () => (
   <div className="min-h-[8rem] w-full md:min-h-[12rem]" aria-hidden />
@@ -21,27 +24,31 @@ const Home = () => {
   return (
     <>
       <SeoHead
-        title="Location de voitures au Maroc | HDN Car"
-        description="Location de voitures au Maroc — HDN Car à Safi. Réservez en ligne pour Casablanca, Marrakech, Agadir et plus. Flotte récente, tarifs clairs."
+        title="Car Rental in Morocco | MOST BENZ CAR"
+        description="MOST BENZ CAR — a reliable, flexible and premium car rental service across Morocco. Search available vehicles and book online."
         path="/"
         jsonLd={[organizationJsonLd(), websiteJsonLd(), localBusinessJsonLd()]}
       />
       <Hero />
       <Suspense fallback={<FeaturedFallback />}>
-        <FeaturedSection />
+        <FleetShowcase />
       </Suspense>
       <Suspense fallback={<SectionFallback />}>
-        <JourneyComposer />
+        <VehicleCatalog />
       </Suspense>
       <Suspense fallback={<SectionFallback />}>
         <Testimonial />
       </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <WhyChoose />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
-        <SeoHomeModule />
-      </Suspense>
+      {SHOW_SECTIONS_AFTER_REVIEWS ? (
+        <>
+          <Suspense fallback={<SectionFallback />}>
+            <WhyChoose />
+          </Suspense>
+          <Suspense fallback={<SectionFallback />}>
+            <SeoHomeModule />
+          </Suspense>
+        </>
+      ) : null}
     </>
   )
 }

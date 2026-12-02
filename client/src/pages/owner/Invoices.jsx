@@ -142,7 +142,7 @@ const Invoices = () => {
   }
 
   const handleShareInvoice = async (invoice) => {
-    const title = invoice.invoiceNumber ? `Facture ${invoice.invoiceNumber}` : 'Facture HDN CAR'
+    const title = invoice.invoiceNumber ? `Facture ${invoice.invoiceNumber}` : 'Facture MOST BENZ CAR'
     const url = invoice.pdfUrl || ''
     try {
       if (navigator.share) {

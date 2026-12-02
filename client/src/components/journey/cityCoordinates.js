@@ -1,5 +1,5 @@
 /**
- * City-centre coordinates (WGS84) for Moroccan cities HDN Car may serve.
+ * City-centre coordinates (WGS84) for Moroccan cities MOST BENZ CAR may serve.
  * Pickup locations are matched by city name; cities missing here simply don't appear on the map.
  */
 const CITY_COORDINATES = {

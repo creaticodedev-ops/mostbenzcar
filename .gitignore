@@ -2,6 +2,11 @@ node_modules
 .env
 .env.local
 .env.*.local
+.dev-credentials.local
+**/.dev-credentials.local
+.mongo/
+**/.mongo/
+**/.mongo-binaries/
 .keys.json
 **/.keys.json
 *.pem

@@ -13,10 +13,10 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: ['casablanca-cmn'],
     title: 'Location voiture Casablanca — aéroport et ville',
     description:
-      'Location de voiture à Casablanca avec HDN Car. Départ aéroport CMN ou livraison selon disponibilité. Idéal business et road trips vers Rabat ou Marrakech.',
+      'Location de voiture à Casablanca avec MOST BENZ CAR. Départ aéroport CMN ou livraison selon disponibilité. Idéal business et road trips vers Rabat ou Marrakech.',
     h1: 'Location de voiture à Casablanca',
     intro:
-      'Casablanca concentre affaires, Corniche et liaisons autoroutières. HDN Car vous permet de démarrer depuis l’aéroport Mohammed V (CMN) lorsqu’il est actif, ou d’organiser une prise en charge selon les lieux disponibles — sans inventer d’agence fantôme en centre-ville.',
+      'Casablanca concentre affaires, Corniche et liaisons autoroutières. MOST BENZ CAR vous permet de démarrer depuis l’aéroport Mohammed V (CMN) lorsqu’il est actif, ou d’organiser une prise en charge selon les lieux disponibles — sans inventer d’agence fantôme en centre-ville.',
     sections: [
       {
         heading: 'Se déplacer à Casa',
@@ -24,7 +24,7 @@ export const SEO_CITIES = [
       },
       {
         heading: 'Escales fréquentes',
-        body: 'Rabat (A3), El Jadida, Safi (notre base), et Marrakech via A7. Calculez péages et carburant sur les longs trajets.',
+        body: 'Rabat (A3), El Jadida, Safi et Marrakech via A7. Calculez péages et carburant sur les longs trajets.',
       },
     ],
     faqs: [
@@ -44,7 +44,7 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: ['marrakech-rak'],
     title: 'Location voiture Marrakech — médina, Atlas, Essaouira',
     description:
-      'Location de voiture à Marrakech avec HDN Car. Aéroport Menara (RAK), départs vers l’Atlas, Ouarzazate ou Essaouira.',
+      'Location de voiture à Marrakech avec MOST BENZ CAR. Aéroport Menara (RAK), départs vers l’Atlas, Ouarzazate ou Essaouira.',
     h1: 'Location de voiture à Marrakech',
     intro:
       'Marrakech est le hub touristique du sud. Louez pour éviter les transferts répétés vers Ourika, Ouarzazate ou Essaouira. La prise en charge aéroport RAK est proposée lorsqu’elle est active dans notre système.',
@@ -74,10 +74,10 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: [],
     title: 'Location voiture Agadir — côte et Anti-Atlas',
     description:
-      'Location de voiture pour Agadir et la région : beach resorts, Taghazout, routes vers Tiznit. Couverture HDN Car selon disponibilité et livraison.',
+      'Location de voiture pour Agadir et la région : beach resorts, Taghazout, routes vers Tiznit. Couverture MOST BENZ CAR selon disponibilité et livraison.',
     h1: 'Location de voiture à Agadir',
     intro:
-      'Agadir attire soleil et surf. HDN Car n’affiche pas de comptoir aéroport Agadir tant qu’il n’est pas un point actif : nous organisons la location / livraison selon les options réellement ouvertes à vos dates.',
+      'Agadir attire soleil et surf. MOST BENZ CAR n’affiche pas de comptoir aéroport Agadir tant qu’il n’est pas un point actif : nous organisons la location / livraison selon les options réellement ouvertes à vos dates.',
     sections: [
       {
         heading: 'Autour d’Agadir',
@@ -97,11 +97,11 @@ export const SEO_CITIES = [
     slug: 'rabat',
     name: 'Rabat',
     published: true,
-    hasLocalOffice: true,
+    hasLocalOffice: false,
     nearbyAirportSlugs: ['casablanca-cmn'],
     title: 'Location voiture Rabat — capitale et côte',
     description:
-      'Location de voiture à Rabat avec HDN Car. Idéal pour administrations, Salé, et liaisons Casablanca–Tanger.',
+      'Location de voiture à Rabat avec MOST BENZ CAR. Idéal pour administrations, Salé, et liaisons Casablanca–Tanger.',
     h1: 'Location de voiture à Rabat',
     intro:
       'Capitale administrative, Rabat se parcourt bien en voiture hors des zones piétonnes historiques. Un point bureau peut être disponible selon les lieux actifs (ex. centre / Salé) — vérifiez la liste au moment de la réservation.',
@@ -128,7 +128,7 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: [],
     title: 'Location voiture Tanger — détroit et nord du Maroc',
     description:
-      'Location de voiture pour Tanger et le nord : médina, Cap Spartel, route vers Tétouan et Chefchaouen. Service HDN Car selon disponibilité.',
+      'Location de voiture pour Tanger et le nord : médina, Cap Spartel, route vers Tétouan et Chefchaouen. Service MOST BENZ CAR selon disponibilité.',
     h1: 'Location de voiture à Tanger',
     intro:
       'Tanger ouvre le Maroc sur l’Europe. Pour rejoindre Chefchaouen ou longer la côte, une voiture évite les correspondances. Nous couvrons la demande via livraison / points actifs — sans desk inventé.',
@@ -187,7 +187,7 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: ['marrakech-rak'],
     title: 'Location voiture Essaouira — depuis Marrakech ou la côte',
     description:
-      'Location de voiture pour Essaouira : vent, médina et route depuis Marrakech. Conseils HDN Car pour un trajet serein.',
+      'Location de voiture pour Essaouira : vent, médina et route depuis Marrakech. Conseils MOST BENZ CAR pour un trajet serein.',
     h1: 'Location de voiture à Essaouira',
     intro:
       'Beaucoup de voyageurs louent à Marrakech (RAK) puis rejoignent Essaouira. Une compacte suffit ; prévoyez le vent et les parkings près des remparts.',
@@ -210,14 +210,14 @@ export const SEO_CITIES = [
     slug: 'safi',
     name: 'Safi',
     published: true,
-    hasLocalOffice: true,
+    hasLocalOffice: false,
     nearbyAirportSlugs: [],
-    title: 'Location voiture Safi — siège HDN Car',
+    title: 'Location voiture Safi — côte atlantique',
     description:
-      'Location de voiture à Safi, siège de HDN Car. Potiers, côte atlantique, liaisons vers El Jadida, Marrakech et Casablanca.',
+      'Location de voiture à Safi : potiers, côte atlantique, liaisons vers El Jadida, Marrakech et Casablanca. Disponible lorsque le point de prise en charge est actif.',
     h1: 'Location de voiture à Safi',
     intro:
-      'Safi est notre base : AB Ibn Battouta, quartier Azib Derai. Idéal si vous démarrez ou terminez sur la côte atlantique centrale, avec un contact local direct.',
+      'Safi se prête aux départs vers El Jadida, la côte et Casablanca. Une prise en charge n’est proposée que si le lieu est réellement ouvert à vos dates.',
     sections: [
       {
         heading: 'Autour de Safi',
@@ -226,9 +226,9 @@ export const SEO_CITIES = [
     ],
     faqs: [
       {
-        question: 'Puis-je retirer le véhicule au siège ?',
+        question: 'Où récupérer le véhicule à Safi ?',
         answer:
-          'Oui selon créneau convenu. Contactez HDN Car pour caler l’heure après votre réservation en ligne.',
+          'Uniquement sur un point de prise en charge actif pour vos dates. Le lieu exact est confirmé après la réservation.',
       },
     ],
     relatedCategories: ['economique', 'compacte', 'suv'],
@@ -241,7 +241,7 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: [],
     title: 'Location voiture Meknès',
     description:
-      'Location de voiture pour Meknès et le Moyen Atlas : Volubilis, Ifrane, Fès. Couverture HDN Car selon disponibilité.',
+      'Location de voiture pour Meknès et le Moyen Atlas : Volubilis, Ifrane, Fès. Couverture MOST BENZ CAR selon disponibilité.',
     h1: 'Location de voiture à Meknès',
     intro:
       'Meknès est une excellente base pour Volubilis et Ifrane. Louez pour enchaîner les sites sans dépendre des grands taxis.',
@@ -295,7 +295,7 @@ export const SEO_CITIES = [
     nearbyAirportSlugs: [],
     title: 'Location voiture Chefchaouen',
     description:
-      'Monter à Chefchaouen en voiture depuis Tanger ou Fès : conseils parking et routes avec HDN Car.',
+      'Monter à Chefchaouen en voiture depuis Tanger ou Fès : conseils parking et routes avec MOST BENZ CAR.',
     h1: 'Location de voiture à Chefchaouen',
     intro:
       'La ville bleue se visite à pied. La voiture sert surtout à arriver et repartir : garez-vous en bas / parkings indiqués, ne forcez pas les ruelles.',
@@ -329,7 +329,7 @@ export const SEO_CITIES = [
     sections: [
       {
         heading: 'Liaisons',
-        body: 'A3/routes côtières vers Casa ; descente vers Safi pour rejoindre notre base HDN Car.',
+        body: 'A3 et routes côtières vers Casablanca ; descente vers Safi et El Jadida selon l’itinéraire.',
       },
     ],
     faqs: [

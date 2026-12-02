@@ -12,6 +12,9 @@
     "build": "npm run install:chrome",
     "seed:admin": "node scripts/seedAdmin.js",
     "seed:superadmin": "node scripts/seedSuperAdmin.js",
+    "seed:dev": "node scripts/initLocalDev.js",
+    "mongo:dev": "node scripts/startLocalMongo.js",
+    "test:local": "node scripts/verify-local-stack.mjs",
     "license": "node scripts/manageLicense.js",
     "license:status": "node scripts/manageLicense.js status",
     "license:activate": "node scripts/manageLicense.js activate",
@@ -49,6 +52,7 @@
     "stripe": "^18.0.0"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^10.4.3",
     "nodemon": "^3.1.10"
   }
 }

@@ -78,18 +78,6 @@
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://hdncarrental-api.onrender.com/api/:path*"
-    },
-    {
-      "source": "/uploads/:path*",
-      "destination": "https://hdncarrental-api.onrender.com/uploads/:path*"
-    },
-    {
-      "source": "/health",
-      "destination": "https://hdncarrental-api.onrender.com/health"
-    },
-    {
       "source": "/((?!robots\\.txt$|sitemap\\.xml$|api/|uploads/).*)",
       "destination": "/"
     }

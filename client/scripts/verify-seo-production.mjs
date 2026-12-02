@@ -2,7 +2,11 @@
  * Post-deploy production SEO verification against live hdncar.com
  * Usage: node scripts/verify-seo-production.mjs
  */
-const ORIGIN = process.env.SEO_VERIFY_ORIGIN || 'https://www.hdncar.com'
+const ORIGIN = process.env.SEO_VERIFY_ORIGIN || ''
+if (!ORIGIN || /hdncar|hdncarrental/i.test(ORIGIN)) {
+  console.log('verify-seo-production: skipped — set SEO_VERIFY_ORIGIN to the MOST BENZ CAR website')
+  process.exit(0)
+}
 const HOME_TITLE_SNIPPET = 'Location de voitures au Maroc'
 
 const fetchText = async (url) => {
@@ -29,8 +33,7 @@ const analyzePage = (html) => {
   const ldCount = (html.match(/application\/ld\+json/g) || []).length
   const looksLikeHomeMeta =
     title.includes(HOME_TITLE_SNIPPET) ||
-    canonical === 'https://hdncar.com/' ||
-    canonical === 'https://www.hdncar.com/'
+    canonical === `${ORIGIN.replace(/\/$/, '')}/`
   return { title, description, canonical, robots, h1, hasPrerender, ldCount, looksLikeHomeMeta }
 }
 
@@ -52,7 +55,7 @@ const robots = await fetchText(`${ORIGIN}/robots.txt`)
 results.robots = {
   status: robots.status,
   contentType: robots.contentType,
-  hasSitemap: /Sitemap:\s*https:\/\/hdncar\.com\/sitemap\.xml/i.test(robots.text),
+  hasSitemap: /Sitemap:/i.test(robots.text),
   isPlainText: robots.contentType.includes('text/plain'),
   hasCloudflareManaged: /Cloudflare Managed/i.test(robots.text),
   disallowOwner: /Disallow:\s*\/owner/i.test(robots.text),
@@ -60,7 +63,7 @@ results.robots = {
 
 for (const loc of results.sitemapUrls) {
   // Prefer www host that actually serves 200 without apex redirect noise
-  const url = loc.replace('https://hdncar.com', ORIGIN.replace(/\/$/, ''))
+  const url = new URL(new URL(loc).pathname || '/', ORIGIN).toString()
   const path = new URL(loc).pathname || '/'
   try {
     const { status, contentType, text } = await fetchText(url)
@@ -85,7 +88,7 @@ for (const loc of results.sitemapUrls) {
       results.warnings.push(`${path}: no JSON-LD`)
     }
     // Canonical should point at apex path matching sitemap
-    if (meta.canonical && !meta.canonical.includes(path === '/' ? 'hdncar.com/' : path)) {
+    if (meta.canonical && !meta.canonical.includes(path)) {
       results.warnings.push(`${path}: canonical mismatch (${meta.canonical})`)
     }
   } catch (err) {
@@ -104,8 +107,13 @@ for (const path of ['/booking-confirmation', '/complete-booking/test-token']) {
 // Functional smoke: cars API + homepage assets
 const carsPage = await fetchText(`${ORIGIN}/cars`)
 const home = await fetchText(`${ORIGIN}/`)
-const apiCars = await fetchText('https://api.hdncar.com/api/user/cars')
-const apiLocs = await fetchText('https://api.hdncar.com/api/pickup-locations')
+const apiOrigin = String(process.env.SEO_API_ORIGIN || process.env.VITE_BASE_URL || '').replace(/\/$/, '')
+const apiCars = apiOrigin && !/hdncar|hdncarrental/i.test(apiOrigin)
+  ? await fetchText(`${apiOrigin}/api/user/cars`)
+  : { status: 0, text: '', finalUrl: '', contentType: '' }
+const apiLocs = apiOrigin && !/hdncar|hdncarrental/i.test(apiOrigin)
+  ? await fetchText(`${apiOrigin}/api/pickup-locations`)
+  : { status: 0, text: '', finalUrl: '', contentType: '' }
 results.appSmoke = {
   homeOk: home.status === 200,
   carsOk: carsPage.status === 200,

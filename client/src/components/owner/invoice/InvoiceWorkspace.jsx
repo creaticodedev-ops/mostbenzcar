@@ -4,7 +4,7 @@ import InvoiceComposer from './InvoiceComposer'
 import './invoiceWorkspace.css'
 
 /**
- * Full-viewport invoice creation workspace matching the premium HDN CAR reference.
+ * Full-viewport invoice creation workspace matching the premium MOST BENZ CAR reference.
  */
 const InvoiceWorkspace = ({
   open,

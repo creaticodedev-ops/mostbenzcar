@@ -1,5 +1,6 @@
-/** Official product / agency brand when env is unset */
-export const BRAND_NAME = 'HDN Car';
+import { BRAND_NAME } from '../../shared/brand.js';
+
+export { BRAND_NAME };
 
 export const defaultAgencyName = () => {
   const fromEnv = process.env.AGENCY_NAME?.trim();

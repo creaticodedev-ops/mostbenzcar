@@ -11,10 +11,10 @@ export const AIRPORT_ENRICHMENT = {
     cityName: 'Casablanca',
     title: 'Location voiture aéroport Casablanca (CMN)',
     description:
-      'Location de voiture à l’aéroport Mohammed V (Casablanca) avec HDN Car. Prise en charge aéroport, flotte récente, réservation en ligne.',
+      'Location de voiture à l’aéroport Mohammed V (Casablanca) avec MOST BENZ CAR. Prise en charge aéroport, flotte récente, réservation en ligne.',
     h1: 'Location de voiture à l’aéroport de Casablanca (CMN)',
     intro:
-      'L’aéroport Mohammed V (CMN) est la principale porte d’entrée internationale du Maroc. HDN Car propose une prise en charge sur ce point de retrait lorsqu’il est actif dans notre système de réservation — idéal pour démarrer vers Casablanca, Rabat, El Jadida ou Marrakech.',
+      'L’aéroport Mohammed V (CMN) est la principale porte d’entrée internationale du Maroc. MOST BENZ CAR propose une prise en charge sur ce point de retrait lorsqu’il est actif dans notre système de réservation — idéal pour démarrer vers Casablanca, Rabat, El Jadida ou Marrakech.',
     sections: [
       {
         heading: 'Après l’atterrissage',
@@ -46,10 +46,10 @@ export const AIRPORT_ENRICHMENT = {
     cityName: 'Marrakech',
     title: 'Location voiture aéroport Marrakech (RAK)',
     description:
-      'Location de voiture à l’aéroport Marrakech Menara (RAK) avec HDN Car. Démarrez votre séjour vers la médina, l’Atlas ou Essaouira.',
+      'Location de voiture à l’aéroport Marrakech Menara (RAK) avec MOST BENZ CAR. Démarrez votre séjour vers la médina, l’Atlas ou Essaouira.',
     h1: 'Location de voiture à l’aéroport de Marrakech (RAK)',
     intro:
-      'Marrakech Menara (RAK) accueille une grande partie du trafic touristique. Lorsque ce point aéroport est actif chez HDN Car, vous pouvez réserver une prise en charge sur place pour enchaîner vers la ville, l’Ourika, Ouarzazate ou Essaouira.',
+      'Marrakech Menara (RAK) accueille une grande partie du trafic touristique. Lorsque ce point aéroport est actif chez MOST BENZ CAR, vous pouvez réserver une prise en charge sur place pour enchaîner vers la ville, l’Ourika, Ouarzazate ou Essaouira.',
     sections: [
       {
         heading: 'Conseils pratiques RAK',
@@ -103,11 +103,11 @@ export const resolveAirportSeo = (location) => {
     title: enrich?.title || `Location voiture ${location.name}`,
     description:
       enrich?.description ||
-      `Location de voiture à ${location.name} (${location.city || 'Maroc'}) avec HDN Car.`,
+      `Location de voiture à ${location.name} (${location.city || 'Maroc'}) avec MOST BENZ CAR.`,
     h1: enrich?.h1 || `Location de voiture — ${location.name}`,
     intro:
       enrich?.intro ||
-      `Point de prise en charge aéroport actif : ${location.name}. Réservez en ligne avec HDN Car selon vos dates de vol.`,
+      `Point de prise en charge aéroport actif : ${location.name}. Réservez en ligne avec MOST BENZ CAR selon vos dates de vol.`,
     sections: enrich?.sections || [
       {
         heading: 'Prise en charge aéroport',
@@ -118,7 +118,7 @@ export const resolveAirportSeo = (location) => {
       {
         question: 'Comment confirmer la disponibilité aéroport ?',
         answer:
-          'Choisissez ce lieu dans la recherche de véhicules ou contactez HDN Car avec votre heure d’arrivée.',
+          'Choisissez ce lieu dans la recherche de véhicules ou contactez MOST BENZ CAR avec votre heure d’arrivée.',
       },
     ],
     citySlug: enrich?.citySlug || normalize(location.city || '').replace(/[^a-z0-9]+/g, '-'),

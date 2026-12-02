@@ -12,22 +12,26 @@ export const normalizeApiBaseUrl = (raw) => {
   return base
 }
 
-/** Public marketing/admin hostnames served by Vercel + Cloudflare. */
-export const PUBLIC_SITE_HOSTS = new Set(['hdncar.com', 'www.hdncar.com'])
+const viteEnv = () => (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {})
+
+/** Public hostnames that should call the API on the same origin. Set VITE_PUBLIC_HOSTS. */
+export const PUBLIC_SITE_HOSTS = new Set(
+  String(viteEnv().VITE_PUBLIC_HOSTS || '')
+    .split(',')
+    .map((host) => host.trim().toLowerCase())
+    .filter(Boolean),
+)
 
 /**
- * Browser calls on the public site must be same-origin (`/api/...` on hdncar.com).
- * Vercel rewrites those paths to the Render API so Chrome never talks to
- * api.hdncar.com (which local SSL inspection can intercept).
- *
- * Dev: empty base + Vite `/api` proxy.
- * Server-side / SEO scripts still use VITE_BASE_URL (api.hdncar.com).
+ * Dev: empty base + Vite `/api` proxy to the local MOST BENZ CAR API.
+ * Production: set VITE_BASE_URL to this project's API, or VITE_PUBLIC_HOSTS
+ * so the browser stays on the same origin. Never default to another agency.
  */
 export const resolveApiBaseUrl = ({
   hostname = typeof window !== 'undefined' ? window.location?.hostname : '',
   origin = typeof window !== 'undefined' ? window.location?.origin : '',
-  envUrl = import.meta.env.VITE_BASE_URL,
-  isDev = import.meta.env.DEV,
+  envUrl = viteEnv().VITE_BASE_URL,
+  isDev = Boolean(viteEnv().DEV),
 } = {}) => {
   if (hostname && PUBLIC_SITE_HOSTS.has(hostname) && origin) {
     return String(origin).replace(/\/+$/, '')

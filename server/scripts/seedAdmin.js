@@ -9,7 +9,7 @@ import bcrypt from 'bcrypt';
 import User from '../models/User.js';
 import { createTrialDefaults, TRIAL_DAYS } from '../services/licenseService.js';
 import { BRAND_NAME } from '../utils/brand.js';
-import { buildMongoUri } from '../configs/db.js';
+import { connectMongo } from '../configs/db.js';
 
 const seed = async () => {
   if (!process.env.MONGODB_URI) {
@@ -17,16 +17,16 @@ const seed = async () => {
     process.exit(1);
   }
 
-  const email = (process.env.ADMIN_EMAIL || 'admin@americonfort.com').trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || 'Admin123!';
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || '';
   const name = process.env.ADMIN_NAME || 'Admin';
 
-  if (process.env.NODE_ENV === 'production' && password === 'Admin123!') {
-    console.error('Refuse default ADMIN_PASSWORD in production. Set a strong password.');
+  if (!email || !password || password.length < 12) {
+    console.error('Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters.');
     process.exit(1);
   }
 
-  await mongoose.connect(buildMongoUri(process.env.MONGODB_URI));
+  await connectMongo(process.env.MONGODB_URI);
 
   const existing = await User.findOne({ email });
   if (existing) {

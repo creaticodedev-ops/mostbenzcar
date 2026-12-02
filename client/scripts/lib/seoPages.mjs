@@ -59,7 +59,7 @@ export const fetchJson = async (url) => {
 }
 
 export const resolveApiOrigin = () => {
-  const raw = process.env.VITE_BASE_URL || process.env.SEO_API_ORIGIN || 'https://api.hdncar.com'
+  const raw = process.env.VITE_BASE_URL || process.env.SEO_API_ORIGIN || 'http://localhost:3000'
   return String(raw).replace(/\/+$/, '').replace(/\/api$/, '')
 }
 
@@ -80,10 +80,10 @@ export async function collectSeoPages() {
     path: '/location-voiture',
     title: 'Location voiture par ville au Maroc',
     description:
-      'Choisissez une ville : Safi (siège HDN Car), Casablanca, Marrakech, Agadir, Rabat, Essaouira et autres destinations réellement couvertes.',
+      'Choisissez une ville parmi les destinations décrites. Une prise en charge n’est possible que sur un point réellement actif à vos dates.',
     h1: 'Location de voiture par ville au Maroc',
     intro:
-      'Pages villes pour les destinations réellement desservies. Siège à Safi — pas d’agences fictives.',
+      'Pages villes pour les destinations décrites. Une prise en charge n’existe que si le point est actif dans la réservation.',
     sections: getPublishedCities().map((c) => ({ heading: c.name, body: c.description })),
     faqs: [],
     priority: '0.9',
@@ -94,7 +94,7 @@ export async function collectSeoPages() {
     path: '/location-voiture-aeroport',
     title: 'Location voiture aéroport Maroc',
     description:
-      'Location de voiture à l’arrivée : uniquement les aéroports réellement bookables chez HDN Car.',
+      'Location de voiture à l’arrivée : uniquement les aéroports réellement bookables chez MOST BENZ CAR.',
     h1: 'Location de voiture à l’aéroport au Maroc',
     intro: 'Pages aéroport générées uniquement pour des points de type aéroport actifs.',
     sections: airports.map((a) => ({ heading: a.h1, body: a.description })),
@@ -174,7 +174,7 @@ export async function collectSeoPages() {
   pages.push({
     path: '/guide',
     title: 'Guides location voiture Maroc',
-    description: 'Conseils pratiques pour louer et conduire au Maroc avec HDN Car.',
+    description: 'Conseils pratiques pour louer et conduire au Maroc avec MOST BENZ CAR.',
     h1: 'Guides location de voiture au Maroc',
     intro: 'Réponses utiles avant de réserver.',
     sections: SEO_GUIDES.map((g) => ({
@@ -207,9 +207,9 @@ export async function collectSeoPages() {
     pages.push({
       path: `/cars/${slug}`,
       title: `Location ${name} Maroc`,
-      description: `Louez une ${name} au Maroc avec HDN Car.`,
+      description: `Louez une ${name} au Maroc avec MOST BENZ CAR.`,
       h1: `Location ${name} au Maroc`,
-      intro: `${name} — véhicule de la flotte HDN Car.`,
+      intro: `${name} — véhicule de la flotte MOST BENZ CAR.`,
       sections: [
         {
           heading: 'Réservation',
@@ -226,12 +226,12 @@ export async function collectSeoPages() {
   pages.unshift(
     {
       path: '/',
-      title: 'Location de voitures au Maroc | HDN Car',
+      title: 'Location de voitures au Maroc | MOST BENZ CAR',
       description:
-        'Location de voitures au Maroc — HDN Car à Safi. Réservez en ligne pour Casablanca, Marrakech, Agadir et plus. Flotte récente, tarifs clairs.',
+        'Location de voitures au Maroc — MOST BENZ CAR à Safi. Réservez en ligne pour Casablanca, Marrakech, Agadir et plus. Flotte récente, tarifs clairs.',
       h1: 'Location de voiture au Maroc',
       intro:
-        'HDN Car est une agence de location basée à Safi. Réservez en ligne, choisissez un lieu de prise en charge actif (ville ou aéroport), et partez avec un véhicule entretenu.',
+        'MOST BENZ CAR est une agence de location basée à Safi. Réservez en ligne, choisissez un lieu de prise en charge actif (ville ou aéroport), et partez avec un véhicule entretenu.',
       sections: [
         {
           heading: 'Villes',
@@ -250,10 +250,10 @@ export async function collectSeoPages() {
     },
     {
       path: '/cars',
-      title: 'Véhicules à louer au Maroc | HDN Car',
-      description: 'Parcourez la flotte HDN Car : économique, compacte, SUV, automatique. Réservez en ligne au Maroc.',
+      title: 'Véhicules à louer au Maroc | MOST BENZ CAR',
+      description: 'Parcourez la flotte MOST BENZ CAR : économique, compacte, SUV, automatique. Réservez en ligne au Maroc.',
       h1: 'Nos véhicules',
-      intro: 'Catalogue de location HDN Car au Maroc.',
+      intro: 'Catalogue de location MOST BENZ CAR au Maroc.',
       sections: [],
       faqs: [],
       priority: '0.9',
@@ -321,7 +321,7 @@ const buildPrerenderJsonLd = (page, canonical) => {
 }
 
 export function injectSeoIntoHtml(template, page) {
-  const title = escapeHtml(page.title.includes('HDN') ? page.title : `${page.title} | HDN Car`)
+  const title = escapeHtml(page.title.includes('MOST BENZ CAR') ? page.title : `${page.title} | MOST BENZ CAR`)
   const desc = escapeHtml(page.description || '')
   const canonical = `${SITE_ORIGIN}${page.path === '/' ? '/' : page.path}`
   const body = page.skipBodyPrerender ? '' : renderPageBody(page)

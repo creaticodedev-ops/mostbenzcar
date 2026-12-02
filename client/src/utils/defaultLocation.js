@@ -1,5 +1,7 @@
-/** Agency HQ — default pickup and drop-off city when the field is still empty. */
-export const DEFAULT_PICKUP_CITY = 'Safi'
+/** Optional default city. Empty until MOST BENZ CAR sets VITE_DEFAULT_PICKUP_CITY. */
+export const DEFAULT_PICKUP_CITY = String(
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_DEFAULT_PICKUP_CITY) || '',
+).trim()
 
 const matchesCity = (value) =>
   String(value || '').trim().toLowerCase() === DEFAULT_PICKUP_CITY.toLowerCase()
@@ -15,6 +17,6 @@ export const findDefaultLocationId = (locations = []) => {
 
 /** City name for the public search picker (Hero). */
 export const findDefaultCityName = (cities = []) => {
-  if (!Array.isArray(cities) || cities.length === 0) return ''
+  if (!DEFAULT_PICKUP_CITY || !Array.isArray(cities) || cities.length === 0) return ''
   return cities.find((city) => matchesCity(city)) || ''
 }

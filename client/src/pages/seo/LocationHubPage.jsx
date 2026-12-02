@@ -9,7 +9,7 @@ import { NAP } from '../../seo/constants'
 const PATH = '/location-voiture'
 const TITLE = 'Location voiture par ville au Maroc'
 const DESCRIPTION =
-  'Choisissez une ville : Safi (siège HDN Car), Casablanca, Marrakech, Agadir, Rabat, Essaouira et autres destinations réellement couvertes.'
+  'Choisissez une ville parmi les destinations décrites. Une prise en charge n’est possible que sur un point réellement actif à vos dates.'
 
 const LocationHubPage = () => {
   const cities = getPublishedCities()
@@ -39,7 +39,7 @@ const LocationHubPage = () => {
         Location de voiture par ville au Maroc
       </h1>
       <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-        HDN Car est basé à {NAP.addressLocality}. Les pages ci-dessous décrivent la location dans des villes
+        MOST BENZ CAR est basé à {NAP.addressLocality}. Les pages ci-dessous décrivent la location dans des villes
         où nous organisons réellement une prise en charge, une livraison, ou un départ depuis un aéroport actif.
         Aucune agence n’est inventée.
       </p>

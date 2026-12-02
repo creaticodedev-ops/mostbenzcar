@@ -9,7 +9,7 @@ import { booking } from '../../components/ui/bookingUi'
 const PATH = '/location-voiture-aeroport'
 const TITLE = 'Location voiture aéroport Maroc'
 const DESCRIPTION =
-  'Location de voiture à l’arrivée : uniquement les aéroports réellement bookables chez HDN Car (ex. Casablanca CMN, Marrakech RAK).'
+  'Location de voiture à l’arrivée : uniquement les aéroports réellement bookables chez MOST BENZ CAR (ex. Casablanca CMN, Marrakech RAK).'
 
 const AirportHubPage = () => {
   const { pickupLocations } = useAppContext()
@@ -44,7 +44,7 @@ const AirportHubPage = () => {
       </div>
       {airports.length === 0 ? (
         <p className="mt-10 text-sm text-muted">
-          Aucun aéroport actif n’est publié pour le moment. Contactez HDN Car ou parcourez le catalogue ville.
+          Aucun aéroport actif n’est publié pour le moment. Contactez MOST BENZ CAR ou parcourez le catalogue ville.
         </p>
       ) : (
         <ul className="mt-10 space-y-3">

@@ -10,14 +10,14 @@ export const TRUST_PAGES = [
     path: '/a-propos',
     title: `À propos de ${SITE_NAME} — location de voitures au Maroc`,
     description:
-      `${SITE_NAME} est une agence de location de voitures basée à Safi. Flotte entretenue, réservation en ligne, prise en charge ville ou aéroport selon les points réellement actifs.`,
+      `${SITE_NAME} est un service de location de voitures au Maroc. Flotte entretenue, réservation en ligne, prise en charge selon les points réellement actifs.`,
     h1: `À propos de ${SITE_NAME}`,
     intro:
-      `${SITE_NAME} est une agence marocaine de location de voitures, basée à Safi (quartier Azib Derai). Nous louons des véhicules entretenus à des voyageurs, familles et professionnels qui ont besoin d’une voiture fiable pour Casablanca, Marrakech, la côte atlantique ou un road trip plus long — sans inventer de comptoirs ni de labels que nous n’avons pas.`,
+      `${SITE_NAME} loue des véhicules entretenus à des voyageurs, familles et professionnels au Maroc. Les points de prise en charge affichés sont ceux réellement ouverts dans le système de réservation — aucune adresse ou agence n’est publiée tant qu’elle n’est pas confirmée.`,
     sections: [
       {
         heading: 'Qui nous sommes',
-        body: `L’équipe prépare les véhicules depuis Safi et organise les prises en charge sur les lieux réellement ouverts dans le système de réservation (ville ou aéroport). Le contact se fait par téléphone, e-mail ou WhatsApp — les mêmes coordonnées que sur cette page et dans le pied de site.`,
+        body: 'Les prises en charge se font sur les lieux réellement ouverts dans le système de réservation (ville ou aéroport). Le téléphone, l’e-mail et WhatsApp sont publiés uniquement lorsqu’ils ont été configurés pour cette agence.',
       },
       {
         heading: 'Ce que nous proposons',
@@ -25,14 +25,14 @@ export const TRUST_PAGES = [
       },
       {
         heading: 'Où nous opérons',
-        body: 'Siège à Safi. Couverture des grandes villes du Maroc via livraison ou points actifs — pas d’agences fictives. Les pages villes et aéroports du site n’existent que pour des services honnêtes.',
+        body: 'La couverture dépend des points de prise en charge actifs. Les pages villes et aéroports du site ne décrivent pas d’agences qui ne sont pas ouvertes à la réservation.',
       },
     ],
     faqs: [
       {
         question: `${SITE_NAME} a-t-il une agence à Marrakech ou Casablanca ?`,
         answer:
-          'Le siège est à Safi. Marrakech et Casablanca sont desservies lorsque les points de prise en charge correspondants (dont aéroports RAK et CMN s’ils sont actifs) sont ouverts à vos dates.',
+          'Marrakech, Casablanca et les autres villes sont desservies uniquement lorsque les points de prise en charge correspondants sont ouverts à vos dates.',
       },
     ],
   },
@@ -68,7 +68,7 @@ export const TRUST_PAGES = [
     path: '/faq',
     title: `FAQ location voiture Maroc — ${SITE_NAME}`,
     description:
-      'Questions fréquentes : documents, caution, aéroports, automatique, aller simple. Réponses de HDN Car, agence à Safi.',
+      'Questions fréquentes : documents, caution, aéroports, automatique, aller simple. Réponses de MOST BENZ CAR, agence à Safi.',
     h1: 'Questions fréquentes — location de voiture au Maroc',
     intro:
       'Les réponses ci-dessous correspondent à notre fonctionnement réel. Les montants de caution et la liste exacte des documents sont confirmés à la réservation, selon le véhicule.',
@@ -111,10 +111,10 @@ export const TRUST_PAGES = [
     path: '/conditions-de-location',
     title: `Conditions de location — ${SITE_NAME}`,
     description:
-      'Conditions générales de location HDN Car : documents, usage du véhicule, carburant, caution et restitution. Informations opérationnelles, confirmées à la remise des clés.',
+      'Conditions générales de location MOST BENZ CAR : documents, usage du véhicule, carburant, caution et restitution. Informations opérationnelles, confirmées à la remise des clés.',
     h1: 'Conditions de location',
     intro:
-      'Ces points décrivent le cadre habituel d’une location chez HDN Car. Le contrat remis à la prise en charge prévaut. Nous ne publions pas ici de clauses inventées : en cas de doute, demandez confirmation avant de signer.',
+      'Ces points décrivent le cadre habituel d’une location chez MOST BENZ CAR. Le contrat remis à la prise en charge prévaut. Nous ne publions pas ici de clauses inventées : en cas de doute, demandez confirmation avant de signer.',
     sections: [
       {
         heading: 'Conducteur et documents',
@@ -147,7 +147,7 @@ export const TRUST_PAGES = [
     path: '/confidentialite',
     title: `Confidentialité — ${SITE_NAME}`,
     description:
-      'Politique de confidentialité HDN Car : données de réservation, cookies, Google Analytics. Contact : haddanecar@gmail.com.',
+      `Politique de confidentialité ${SITE_NAME} : données de réservation, cookies et mesure d’audience. Le contact est indiqué lorsqu’il est configuré.`,
     h1: 'Politique de confidentialité',
     intro:
       'Nous collectons uniquement ce qui est nécessaire pour traiter une location et améliorer le site. Pas de revente de fichiers clients.',
@@ -166,7 +166,9 @@ export const TRUST_PAGES = [
       },
       {
         heading: 'Vos droits',
-        body: `Pour accéder, corriger ou supprimer des données de réservation, écrivez à ${NAP.email} en précisant votre référence.`,
+        body: NAP.email
+          ? `Pour accéder, corriger ou supprimer des données de réservation, écrivez à ${NAP.email} en précisant votre référence.`
+          : 'Pour accéder, corriger ou supprimer des données de réservation, utilisez le canal de contact publié par l’agence en précisant votre référence.',
       },
     ],
     faqs: [],

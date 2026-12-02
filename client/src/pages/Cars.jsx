@@ -125,7 +125,7 @@ const Cars = () => {
     <div className={booking.pageBottom}>
       <SeoHead
         title="Véhicules à louer au Maroc"
-        description="Parcourez la flotte HDN Car : économique, compacte, SUV, automatique. Réservez en ligne au Maroc."
+        description="Parcourez la flotte MOST BENZ CAR : économique, compacte, SUV, automatique. Réservez en ligne au Maroc."
         path="/cars"
       />
       <Motion.div

@@ -77,7 +77,7 @@ try {
 
   const prestations = result.items.filter((i) => /Prestation\s+\d+/i.test(i.str));
   const chromeFooter = result.items.filter((i) =>
-    i.fontSize < 7.2 && (/ICE\s*:|haddanecar@|HDN CAR/i.test(i.str)));
+    i.fontSize < 7.2 && (/ICE\s*:|haddanecar@|MOST BENZ CAR/i.test(i.str)));
   const lastContent = [...prestations].sort((a, b) => b.yTop - a.yTop)[0];
   const firstFooter = [...chromeFooter].sort((a, b) => a.yTop - b.yTop)[0];
   const gap = firstFooter && lastContent ? firstFooter.yTop - lastContent.yTop : null;

@@ -1,11 +1,24 @@
-export const BRAND_NAME = 'HDN Car'
+import { BRAND_COLORS, BRAND_NAME, BRAND_SLUG, BRAND_TAGLINE } from '../../../shared/brand.js'
 
-/** Official HDN Car Instagram — keep Footer / mobile header in sync */
-export const INSTAGRAM_URL = 'https://www.instagram.com/haddane_car?igsh=MTY0NzI5dGl0cmQ3OQ=='
+const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {}
 
-/** Support channels used by the admin help menu and the trial screen */
-export const SUPPORT_PHONE = '+212665330116'
-export const SUPPORT_EMAIL = 'haddanecar@gmail.com'
-export const SUPPORT_WHATSAPP = '212665330116'
+const pick = (key) => String(env[key] ?? '').trim()
+
+export { BRAND_COLORS, BRAND_NAME, BRAND_SLUG, BRAND_TAGLINE }
+
+/** Empty until MOST BENZ CAR provides the real channel. Never fall back to another agency. */
+export const INSTAGRAM_URL = pick('VITE_INSTAGRAM_URL')
+export const SUPPORT_PHONE = pick('VITE_SUPPORT_PHONE')
+export const SUPPORT_EMAIL = pick('VITE_SUPPORT_EMAIL')
+export const SUPPORT_WHATSAPP = pick('VITE_WHATSAPP_BUSINESS_NUMBER')
+
+/**
+ * Public search hint only. The server booking settings remain the authority
+ * and are configured per agency (default 1 day, overridable with MIN_RENTAL_DAYS).
+ */
+const parsedMin = Number(pick('VITE_MIN_RENTAL_DAYS'))
+export const PUBLIC_MIN_RENTAL_DAYS = Number.isFinite(parsedMin) && parsedMin >= 1
+  ? Math.round(parsedMin)
+  : 1
 
 export default BRAND_NAME

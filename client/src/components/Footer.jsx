@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react'
 import { assets } from '../assets/assets'
-import { motion as Motion } from 'framer-motion'
 import { useI18n } from '../i18n/I18nContext'
 import { Link } from 'react-router-dom'
 import { BRAND_NAME, INSTAGRAM_URL } from '../constants/brand'
@@ -9,12 +8,7 @@ import { SEO_CATEGORIES } from '../seo/data/categories'
 import { useAppContext } from '../context/AppContext'
 import { airportsFromLocations } from '../seo/data/airports'
 import { NAP } from '../seo/constants'
-
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay },
-})
+import './home/homeSections.css'
 
 const Footer = () => {
   const { t } = useI18n()
@@ -23,63 +17,65 @@ const Footer = () => {
   const airports = useMemo(() => airportsFromLocations(pickupLocations).slice(0, 4), [pickupLocations])
 
   return (
-    <footer className="page-pad page-shell mt-8 bg-light pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm text-muted md:mt-16">
-      <Motion.div
-        {...fadeUp(0)}
-        className="flex flex-col md:flex-row flex-wrap justify-between items-start gap-10 pb-10 border-b border-borderColor"
+    <footer className="mbc-footer">
+      <div className="page-pad page-shell mbc-footer-inner">
+      <div
+        className="mbc-footer-grid"
       >
         <div className="max-w-sm w-full">
-          <Motion.img
-            {...fadeUp(0.2)}
+          <img
             src={assets.logo}
             alt={BRAND_NAME}
             width={176}
             height={44}
             loading="lazy"
             decoding="async"
-            className="block h-9 sm:h-10 lg:h-11 mb-3 w-auto max-h-10 lg:max-h-11 object-contain"
+            className="mbc-footer-logo"
           />
 
-          <Motion.p {...fadeUp(0.3)} className="leading-relaxed">
+          <p className="leading-relaxed">
             {t('footer.description')}
-          </Motion.p>
+          </p>
 
-          <Motion.div {...fadeUp(0.4)} className="flex items-center gap-4 mt-6">
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${BRAND_NAME} Instagram`}
-              className="inline-flex"
-            >
-              <img src={assets.instagram_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
-            </a>
-            <a
-              href={`mailto:${NAP.email}`}
-              aria-label="Email"
-              data-analytics-source="footer_social"
-              className="inline-flex"
-            >
-              <img src={assets.gmail_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
-            </a>
-          </Motion.div>
+          {(INSTAGRAM_URL || NAP.email) ? (
+            <div className="flex items-center gap-4 mt-6">
+              {INSTAGRAM_URL ? (
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${BRAND_NAME} Instagram`}
+                  className="inline-flex"
+                >
+                  <img src={assets.instagram_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
+                </a>
+              ) : null}
+              {NAP.email ? (
+                <a
+                  href={`mailto:${NAP.email}`}
+                  aria-label="Email"
+                  data-analytics-source="footer_social"
+                  className="inline-flex"
+                >
+                  <img src={assets.gmail_logo} className="w-5 h-5 hover:opacity-70 transition" alt="" />
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
-        <Motion.div
-          {...fadeUp(0.3)}
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8 sm:gap-10 w-full md:w-auto md:flex-1 md:max-w-4xl"
+        <div
+          className="mbc-footer-links"
         >
           <div>
-            <h2 className="text-base font-medium text-gray-900 uppercase tracking-wide">
-              {t('footer.quickLinks')}
-            </h2>
+            <h2>{t('footer.quickLinks')}</h2>
             <ul className="mt-4 flex flex-col gap-2">
               <li><Link className="hover:text-gray-700 transition" to="/">{t('footer.home')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/cars">{t('footer.browseCars')}</Link></li>
-              <li><Link className="hover:text-gray-700 transition" to="/location-voiture-maroc">Location Maroc</Link></li>
-              <li><Link className="hover:text-gray-700 transition" to="/location-voiture">Villes</Link></li>
-              <li><Link className="hover:text-gray-700 transition" to="/location-voiture-aeroport">Aéroports</Link></li>
-              <li><Link className="hover:text-gray-700 transition" to="/guide">Guides</Link></li>
+              <li><Link to="/location-voiture-maroc">{t('footer.moroccoGuide')}</Link></li>
+              <li><Link to="/location-voiture">{t('footer.cityGuides')}</Link></li>
+              <li><Link to="/location-voiture-aeroport">{t('footer.airports')}</Link></li>
+              <li><Link to="/guide">{t('footer.guides')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/a-propos">{t('footer.aboutUs')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/contact">{t('footer.contact')}</Link></li>
               <li><Link className="hover:text-gray-700 transition" to="/faq">FAQ</Link></li>
@@ -87,7 +83,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h2 className="text-base font-medium text-gray-900 uppercase tracking-wide">Villes</h2>
+            <h2>{t('footer.cities')}</h2>
             <ul className="mt-4 flex flex-col gap-2">
               {cities.map((c) => (
                 <li key={c.slug}>
@@ -100,7 +96,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h2 className="text-base font-medium text-gray-900 uppercase tracking-wide">Catégories</h2>
+            <h2>{t('footer.categories')}</h2>
             <ul className="mt-4 flex flex-col gap-2">
               {SEO_CATEGORIES.map((c) => (
                 <li key={c.slug}>
@@ -120,55 +116,57 @@ const Footer = () => {
           </div>
 
           <div className="col-span-2 sm:col-span-1">
-            <h2 className="text-base font-medium text-gray-900 uppercase tracking-wide">
-              {t('footer.contact')}
-            </h2>
+            <h2>{t('footer.contact')}</h2>
             <ul className="mt-4 flex flex-col gap-2 break-words">
-              <li>{NAP.streetAddress}, {NAP.addressLocality}</li>
-              <li>{NAP.addressLocality}, Maroc</li>
-              <li>
-                <a
-                  href={`tel:${NAP.telephone}`}
-                  data-analytics-source="footer"
-                  className="hover:text-gray-700 transition"
-                >
-                  {NAP.telephoneDisplay}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${NAP.email}`}
-                  data-analytics-source="footer"
-                  className="hover:text-gray-700 transition"
-                >
-                  {NAP.email}
-                </a>
-              </li>
+              {NAP.streetAddress || NAP.addressLocality ? (
+                <li>{[NAP.streetAddress, NAP.addressLocality].filter(Boolean).join(', ')}</li>
+              ) : (
+                <li>{t('footer.contactPending')}</li>
+              )}
+              {NAP.telephone ? (
+                <li>
+                  <a
+                    href={`tel:${NAP.telephone}`}
+                    data-analytics-source="footer"
+                    className="hover:text-gray-700 transition"
+                  >
+                    {NAP.telephoneDisplay}
+                  </a>
+                </li>
+              ) : null}
+              {NAP.email ? (
+                <li>
+                  <a
+                    href={`mailto:${NAP.email}`}
+                    data-analytics-source="footer"
+                    className="hover:text-gray-700 transition"
+                  >
+                    {NAP.email}
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </div>
-        </Motion.div>
-      </Motion.div>
+        </div>
+      </div>
 
-      <Motion.div
-        {...fadeUp(0.5)}
-        className="flex flex-col md:flex-row gap-3 items-center justify-between py-6 text-gray-600 text-center md:text-left"
+      <div
+        className="mbc-footer-base"
       >
-        <p className="text-xs sm:text-sm">© {new Date().getFullYear()} ZAKARIA DOUAMI. {t('footer.rights')}</p>
+        <p className="text-xs sm:text-sm">© {new Date().getFullYear()} {BRAND_NAME}. {t('footer.rights')}</p>
 
-        <div className="flex flex-col items-center gap-2 md:items-end">
-          <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm">
+        <div className="mbc-footer-legal">
+          <ul>
             <li>
               <Link className="hover:text-gray-800 transition" to="/confidentialite">
                 {t('footer.privacy')}
               </Link>
             </li>
-            <span className="text-borderColor" aria-hidden>|</span>
             <li>
               <Link className="hover:text-gray-800 transition" to="/conditions-de-location">
                 {t('footer.terms')}
               </Link>
             </li>
-            <span className="text-borderColor" aria-hidden>|</span>
             <li>
               <Link className="hover:text-gray-800 transition" to="/confidentialite">
                 {t('footer.cookies')}
@@ -183,7 +181,8 @@ const Footer = () => {
             {t('footer.staffPortal')}
           </Link>
         </div>
-      </Motion.div>
+      </div>
+      </div>
     </footer>
   )
 }

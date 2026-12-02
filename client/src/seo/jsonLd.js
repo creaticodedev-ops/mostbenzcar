@@ -1,55 +1,78 @@
-import { absoluteUrl, DEFAULT_OG_IMAGE, NAP, SITE_NAME, SITE_ORIGIN } from './constants'
+import { INSTAGRAM_URL } from '../constants/brand'
+import { absoluteUrl, DEFAULT_OG_IMAGE, NAP, resolveSiteOrigin, SITE_NAME } from './constants'
 
-export const organizationJsonLd = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE_NAME,
-  url: SITE_ORIGIN,
-  logo: `${SITE_ORIGIN}/images/logo.png`,
-  email: NAP.email,
-  telephone: NAP.telephone,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: NAP.streetAddress,
-    addressLocality: NAP.addressLocality,
-    addressRegion: NAP.addressRegion,
-    addressCountry: NAP.addressCountry,
-  },
-  sameAs: [
-    'https://www.instagram.com/haddane_car',
-  ],
-})
+const defined = (obj) => Object.fromEntries(
+  Object.entries(obj).filter(([, value]) => {
+    if (value == null || value === '') return false
+    if (Array.isArray(value) && value.length === 0) return false
+    return true
+  }),
+)
 
-export const websiteJsonLd = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE_NAME,
-  url: SITE_ORIGIN,
-  inLanguage: 'fr-MA',
-  publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_ORIGIN },
-})
+export const organizationJsonLd = () => {
+  const origin = resolveSiteOrigin()
+  const address = (NAP.streetAddress || NAP.addressLocality)
+    ? defined({
+      '@type': 'PostalAddress',
+      streetAddress: NAP.streetAddress,
+      addressLocality: NAP.addressLocality,
+      addressRegion: NAP.addressRegion,
+      addressCountry: NAP.addressCountry,
+    })
+    : undefined
 
-/** LocalBusiness / AutoRental for the Safi HQ only — do not invent other branches. */
-export const localBusinessJsonLd = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'AutoRental',
-  name: SITE_NAME,
-  image: DEFAULT_OG_IMAGE,
-  url: SITE_ORIGIN,
-  telephone: NAP.telephone,
-  email: NAP.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: NAP.streetAddress,
-    addressLocality: NAP.addressLocality,
-    addressRegion: NAP.addressRegion,
-    addressCountry: NAP.addressCountry,
-  },
-  areaServed: {
-    '@type': 'Country',
-    name: 'Morocco',
-  },
-})
+  return defined({
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: origin,
+    logo: origin ? `${origin}/brand/logo.png` : '',
+    email: NAP.email,
+    telephone: NAP.telephone,
+    address,
+    sameAs: INSTAGRAM_URL ? [INSTAGRAM_URL] : [],
+  })
+}
+
+export const websiteJsonLd = () => {
+  const origin = resolveSiteOrigin()
+  return defined({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: origin,
+    inLanguage: 'fr-MA',
+    publisher: defined({ '@type': 'Organization', name: SITE_NAME, url: origin }),
+  })
+}
+
+/** AutoRental markup. Address and phone are included only when configured. */
+export const localBusinessJsonLd = () => {
+  const origin = resolveSiteOrigin()
+  const address = (NAP.streetAddress || NAP.addressLocality)
+    ? defined({
+      '@type': 'PostalAddress',
+      streetAddress: NAP.streetAddress,
+      addressLocality: NAP.addressLocality,
+      addressRegion: NAP.addressRegion,
+      addressCountry: NAP.addressCountry,
+    })
+    : undefined
+  return defined({
+    '@context': 'https://schema.org',
+    '@type': 'AutoRental',
+    name: SITE_NAME,
+    image: DEFAULT_OG_IMAGE,
+    url: origin,
+    telephone: NAP.telephone,
+    email: NAP.email,
+    address,
+    areaServed: {
+      '@type': 'Country',
+      name: 'Morocco',
+    },
+  })
+}
 
 export const breadcrumbJsonLd = (items = []) => ({
   '@context': 'https://schema.org',

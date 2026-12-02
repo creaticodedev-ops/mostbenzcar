@@ -7,8 +7,12 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 
-const TARGET = process.argv[2] || 'https://www.hdncar.com/'
-const MEASUREMENT_ID = 'G-M4SR5C4KGH'
+const TARGET = process.argv[2] || ''
+const MEASUREMENT_ID = process.env.VITE_GA_MEASUREMENT_ID || ''
+if (!TARGET || /hdncar|hdncarrental/i.test(TARGET) || !MEASUREMENT_ID) {
+  console.log('verify-ga4-production: skipped — pass this project URL and VITE_GA_MEASUREMENT_ID')
+  process.exit(0)
+}
 const chromeCandidates = [
   process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

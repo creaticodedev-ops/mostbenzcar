@@ -3,7 +3,7 @@
  * the server stopped storing one keep an internal placeholder in `customerEmail`,
  * so treat those as "no email" everywhere the admin shows customer contact details.
  */
-const PLACEHOLDER_DOMAIN = '@local.americonfort'
+const PLACEHOLDER_DOMAIN = '@local.mostbenzcar'
 const PLACEHOLDER_PREFIX = 'walkin+'
 
 export const isPlaceholderEmail = (email) => {

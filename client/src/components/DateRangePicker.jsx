@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/I18nContext'
 import CalendarGrid, { monthLabel } from './calendar/CalendarGrid'
+import { IconCalendar } from './home/icons'
 import {
   addMonths,
   isAfterDay,
@@ -178,6 +179,8 @@ const DateRangePicker = ({
   variant = 'joined',
   /** Joined only: `auto` stacks below md, `row` keeps pickup and return side by side. */
   layout = 'auto',
+  /** `hero` renders the homepage booking fields. */
+  appearance = 'default',
 }) => {
   const { t, language } = useI18n()
   const [open, setOpen] = useState(false)
@@ -521,6 +524,44 @@ const DateRangePicker = ({
               : 'border-borderColor/80 hover:border-ink/15'
         }`
 
+    if (appearance === 'hero') {
+      return (
+        <div className={`mbc-field${active ? ' is-active' : ''}${invalid ? ' is-invalid' : ''}`}>
+          <span className="mbc-field-icon" aria-hidden="true">
+            <IconCalendar size={20} />
+          </span>
+          <div className="mbc-field-copy">
+            <span className="mbc-field-label">{label}</span>
+            <TypedRangeInput
+              label={label}
+              draft={draft}
+              active={active}
+              placeholder={dateHint}
+              invalid={invalid}
+              onDraft={(formatted, digits) => onTypedDraft(field, formatted, digits)}
+              onFocusField={() => {
+                setFocusedField(field)
+                if (!isMobile) openCalendar(field === 'end' && !start ? 'start' : field)
+              }}
+              onBlurField={() => onBlurTyped(field)}
+              onOpen={() => openCalendar(field === 'end' && !start ? 'start' : field)}
+            />
+          </div>
+          <button
+            type="button"
+            className="mbc-field-chevron"
+            aria-label={t('calendar.open')}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => openCalendar(field === 'end' && !start ? 'start' : field)}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
+
     return (
       <div className={shell}>
         <button
@@ -635,6 +676,16 @@ const DateRangePicker = ({
       </div>
     </div>
   )
+
+  if (appearance === 'hero') {
+    return (
+      <div className={`mbc-dates ${className}`} ref={wrapRef}>
+        {renderRangeField('start', pickupLabel || t('hero.pickupDate'), false)}
+        {renderRangeField('end', returnLabel || t('hero.dropoffDate'), false)}
+        {open && createPortal(calendarPanel, document.body)}
+      </div>
+    )
+  }
 
   return (
     <div className={`relative ${className}`} ref={wrapRef}>

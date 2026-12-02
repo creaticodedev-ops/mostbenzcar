@@ -639,7 +639,7 @@ const CustomerWorkspace = ({
                 <p key={r._id} className="text-sm">{r.name} · {r.phone}</p>
               ))}
               <FormField label={t('admin.customers.linkReferrer')}>
-                <input className="admin-input" value={referralCodeIn} onChange={(e) => setReferralCodeIn(e.target.value)} placeholder="HDN-…" />
+                <input className="admin-input" value={referralCodeIn} onChange={(e) => setReferralCodeIn(e.target.value)} placeholder="MBC-…" />
               </FormField>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="admin-btn admin-btn-secondary" disabled={busy || !referralCodeIn.trim()} onClick={() => post(`/api/owner/crm/customers/${encodeURIComponent(emailKey)}/referral`, { referredByCode: referralCodeIn })}>

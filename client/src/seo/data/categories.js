@@ -7,10 +7,10 @@ export const SEO_CATEGORIES = [
     name: 'SUV',
     title: 'Location SUV Maroc — 4x4 et crossovers',
     description:
-      'Louez un SUV au Maroc avec HDN Car : confort, garde au sol et bagages pour routes de montagne, désert et ville. Réservation simple, flotte récente.',
+      'Louez un SUV au Maroc avec MOST BENZ CAR : confort, garde au sol et bagages pour routes de montagne, désert et ville. Réservation simple, flotte récente.',
     h1: 'Location de SUV au Maroc',
     intro:
-      'Les SUV sont le choix le plus demandé pour voyager au Maroc : autoroutes, pistes légères vers les villages berbères, et coffre pour familles ou couples avec bagages. HDN Car propose des SUV adaptés aux trajets Casablanca–Marrakech, Atlas et côte atlantique.',
+      'Les SUV sont le choix le plus demandé pour voyager au Maroc : autoroutes, pistes légères vers les villages berbères, et coffre pour familles ou couples avec bagages. MOST BENZ CAR propose des SUV adaptés aux trajets Casablanca–Marrakech, Atlas et côte atlantique.',
     sections: [
       {
         heading: 'Quand choisir un SUV ?',
@@ -43,10 +43,10 @@ export const SEO_CATEGORIES = [
     name: 'Économique',
     title: 'Location voiture économique Maroc — petit budget',
     description:
-      'Location de voitures économiques au Maroc avec HDN Car : citadines efficaces pour la ville et les courts trajets, tarifs clairs au jour.',
+      'Location de voitures économiques au Maroc avec MOST BENZ CAR : citadines efficaces pour la ville et les courts trajets, tarifs clairs au jour.',
     h1: 'Location de voiture économique au Maroc',
     intro:
-      'Une catégorie économique convient aux voyageurs solo, couples légers en bagages, ou séjours urbains (Casablanca, Rabat, Safi). Vous réduisez le prix journalier et la consommation tout en gardant une voiture récente et assurée via HDN Car.',
+      'Une catégorie économique convient aux voyageurs solo, couples légers en bagages, ou séjours urbains (Casablanca, Rabat, Safi). Vous réduisez le prix journalier et la consommation tout en gardant une voiture récente et assurée via MOST BENZ CAR.',
     sections: [
       {
         heading: 'Idéal pour',
@@ -74,10 +74,10 @@ export const SEO_CATEGORIES = [
     name: 'Compacte',
     title: 'Location voiture compacte Maroc',
     description:
-      'Louez une voiture compacte au Maroc : équilibre idéal entre maniabilité en ville, coffre suffisant et confort sur route avec HDN Car.',
+      'Louez une voiture compacte au Maroc : équilibre idéal entre maniabilité en ville, coffre suffisant et confort sur route avec MOST BENZ CAR.',
     h1: 'Location de voiture compacte au Maroc',
     intro:
-      'La compacte est souvent le meilleur compromis pour un road trip marocain « classique » : médinas périphériques, parkings, et étapes de 200–400 km. HDN Car vous aide à choisir selon vos dates et lieux de prise en charge.',
+      'La compacte est souvent le meilleur compromis pour un road trip marocain « classique » : médinas périphériques, parkings, et étapes de 200–400 km. MOST BENZ CAR vous aide à choisir selon vos dates et lieux de prise en charge.',
     sections: [
       {
         heading: 'Ville + route',
@@ -101,7 +101,7 @@ export const SEO_CATEGORIES = [
     name: 'Familiale / Van',
     title: 'Location voiture familiale Maroc — vans et grands volumes',
     description:
-      'Besoin de places et de coffre ? Louez une familiale ou un van au Maroc avec HDN Car pour familles, groupes et longs trajets.',
+      'Besoin de places et de coffre ? Louez une familiale ou un van au Maroc avec MOST BENZ CAR pour familles, groupes et longs trajets.',
     h1: 'Location de voiture familiale au Maroc',
     intro:
       'Pour 5+ passagers ou beaucoup de bagages, notre catégorie Van (familiale) apporte l’espace manquant aux citadines. Parfait pour familles entre Casablanca, Rabat et les destinations vacances.',
@@ -128,10 +128,10 @@ export const SEO_CATEGORIES = [
     name: 'Automatique',
     title: 'Location voiture automatique Maroc',
     description:
-      'Location de voitures à boîte automatique au Maroc avec HDN Car — plus confortable en ville et dans les embouteillages de Casablanca ou Marrakech.',
+      'Location de voitures à boîte automatique au Maroc avec MOST BENZ CAR — plus confortable en ville et dans les embouteillages de Casablanca ou Marrakech.',
     h1: 'Location de voiture automatique au Maroc',
     intro:
-      'La boîte automatique simplifie la conduite urbaine marocaine (rond-points, côtes, circulation dense). HDN Car filtre les véhicules en transmission automatique selon le stock disponible à vos dates.',
+      'La boîte automatique simplifie la conduite urbaine marocaine (rond-points, côtes, circulation dense). MOST BENZ CAR filtre les véhicules en transmission automatique selon le stock disponible à vos dates.',
     sections: [
       {
         heading: 'Pourquoi l’automatique ?',
@@ -155,10 +155,10 @@ export const SEO_CATEGORIES = [
     name: 'Manuelle',
     title: 'Location voiture manuelle Maroc',
     description:
-      'Location de voitures à boîte manuelle au Maroc avec HDN Car — souvent plus économiques, adaptées à la conduite hors ville.',
+      'Location de voitures à boîte manuelle au Maroc avec MOST BENZ CAR — souvent plus économiques, adaptées à la conduite hors ville.',
     h1: 'Location de voiture manuelle au Maroc',
     intro:
-      'La boîte manuelle reste courante au Maroc et souvent moins chère à la journée. HDN Car affiche la transmission réelle de chaque véhicule : choisissez manuelle si vous êtes à l’aise avec l’embrayage, surtout hors des embouteillages de Casa ou Marrakech.',
+      'La boîte manuelle reste courante au Maroc et souvent moins chère à la journée. MOST BENZ CAR affiche la transmission réelle de chaque véhicule : choisissez manuelle si vous êtes à l’aise avec l’embrayage, surtout hors des embouteillages de Casa ou Marrakech.',
     sections: [
       {
         heading: 'Quand la manuelle suffit',
@@ -182,7 +182,7 @@ export const SEO_CATEGORIES = [
     name: 'Luxe',
     title: 'Location voiture luxe Maroc',
     description:
-      'Location de véhicules catégorie luxe au Maroc avec HDN Car, selon le stock réel — pas de modèles inventés.',
+      'Location de véhicules catégorie luxe au Maroc avec MOST BENZ CAR, selon le stock réel — pas de modèles inventés.',
     h1: 'Location de voiture luxe au Maroc',
     intro:
       'Lorsque notre flotte compte des véhicules classés luxe, ils apparaissent ici et sur le catalogue. Cette page ne promet pas de berlines que nous n’avons pas : le listing ci-dessous reflète uniquement le stock publié.',
@@ -196,7 +196,7 @@ export const SEO_CATEGORIES = [
       {
         question: 'Que faire s’il n’y a aucun modèle luxe affiché ?',
         answer:
-          'Le stock varie. Parcourez SUV et compactes, ou contactez HDN Car pour une alternative honnête.',
+          'Le stock varie. Parcourez SUV et compactes, ou contactez MOST BENZ CAR pour une alternative honnête.',
       },
     ],
     relatedCities: ['casablanca', 'marrakech', 'rabat'],
@@ -209,7 +209,7 @@ export const SEO_CATEGORIES = [
     name: '7 places',
     title: 'Location voiture 7 places Maroc',
     description:
-      'Besoin de 7 sièges ou plus ? HDN Car liste les véhicules dont la capacité réelle est d’au moins 7 places.',
+      'Besoin de 7 sièges ou plus ? MOST BENZ CAR liste les véhicules dont la capacité réelle est d’au moins 7 places.',
     h1: 'Location de voiture 7 places au Maroc',
     intro:
       'Familles nombreuses et groupes : seuls les véhicules dont la fiche indique au moins 7 places apparaissent ici. Pas de van inventé.',

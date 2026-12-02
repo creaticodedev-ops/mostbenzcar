@@ -48,7 +48,7 @@ export const ensureDefaultTemplates = async (ownerId) => {
   };
 
   const invoiceDefaults = {
-    name: 'Facture HDN CAR',
+    name: 'Facture MOST BENZ CAR',
     type: 'invoice',
     headerHtml: DEFAULT_INVOICE_HEADER,
     bodyHtml: DEFAULT_INVOICE_BODY,
@@ -84,7 +84,7 @@ export const ensureDefaultTemplates = async (ownerId) => {
       if (patched !== doc.bodyHtml) updates.bodyHtml = patched;
       await ExportTemplate.updateOne({ _id: doc._id }, { $set: updates });
     }
-    // Force-upgrade the system invoice stationery to the premium HDN CAR layout.
+    // Force-upgrade the system invoice stationery to the premium MOST BENZ CAR layout.
     // Admin-created custom invoice templates (no systemKey) are left untouched.
     if (systemKey === 'builtin_invoice' && Number(doc.templateVersion || 0) < BUILTIN_INVOICE_VERSION) {
       await ExportTemplate.updateOne(

@@ -86,14 +86,14 @@ check('WhatsApp templates are personal, not generic', () => {
   const text = buildCustomerCareWhatsAppMessage({
     templateId: 'during_rental',
     language: 'en',
-    brand: 'HDN Car',
+    brand: 'MOST BENZ CAR',
     name: 'Amine El Fassi',
     vehicle: 'Dacia Duster',
     returnDate: '3 Sep 2026, 15:00',
   });
   assert.match(text, /Amine El Fassi/);
   assert.match(text, /Dacia Duster/);
-  assert.match(text, /\*HDN Car\*/);
+  assert.match(text, /\*MOST BENZ CAR\*/);
   const fr = buildCustomerCareWhatsAppMessage({
     templateId: 'winback',
     language: 'fr',

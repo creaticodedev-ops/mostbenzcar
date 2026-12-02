@@ -10,8 +10,8 @@ import { buildTemplateVariables, buildDocumentHtml } from '../services/templateE
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function connectDB() {
-  const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/car-rental';
-  await mongoose.connect(mongoUri);
+  const { connectMongo } = await import('../configs/db.js');
+  await connectMongo(process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mostbenzcar_dev');
   console.log('[DB] Connected');
 }
 

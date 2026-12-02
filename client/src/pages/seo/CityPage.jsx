@@ -26,7 +26,7 @@ const CityPage = () => {
     ? null
     : {
         heading: 'Couverture locale',
-        body: `HDN Car ne revendique pas d’agence physique inventée à ${data.name}. Nous organisons location et éventuelle livraison selon les points de prise en charge réellement actifs à vos dates.`,
+        body: `MOST BENZ CAR ne revendique pas d’agence physique inventée à ${data.name}. Nous organisons location et éventuelle livraison selon les points de prise en charge réellement actifs à vos dates.`,
       }
 
   const sections = officeNote ? [...data.sections, officeNote] : data.sections

@@ -128,7 +128,7 @@ export const secondDriverShareName = (secondDriver) => {
 
 export const buildSignatureLinkWhatsAppMessage = ({
   language = 'en',
-  brand = 'HDN Car',
+  brand = 'MOST BENZ CAR',
   name = '',
   reservationId = '',
   vehicle = '',

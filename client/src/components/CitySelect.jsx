@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/I18nContext'
 import { haptic } from '../utils/haptics'
+import { IconPin } from './home/icons'
 
 /**
  * Premium city selector — matches DateRangePicker visual language.
  */
-const CitySelect = ({ value, onChange, options = [], label, placeholder, className = '' }) => {
+const CitySelect = ({ value, onChange, options = [], label, placeholder, className = '', variant = 'default' }) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -167,6 +168,34 @@ const CitySelect = ({ value, onChange, options = [], label, placeholder, classNa
       </div>
     </div>
   )
+
+  if (variant === 'field') {
+    return (
+      <div className={`relative min-w-0 ${className}`} ref={wrapRef}>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className={`mbc-field${open ? ' is-active' : ''}`}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+        >
+          <span className="mbc-field-icon" aria-hidden="true">
+            <IconPin size={20} />
+          </span>
+          <span className="mbc-field-copy">
+            <span className="mbc-field-label">{label || t('hero.pickupLocation')}</span>
+            <span className={`mbc-field-value${value ? '' : ' is-placeholder'}`}>
+              {value || placeholder || t('hero.chooseCity')}
+            </span>
+          </span>
+          <svg className="mbc-field-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {open && createPortal(panel, document.body)}
+      </div>
+    )
+  }
 
   return (
     <div className={`relative ${className}`} ref={wrapRef}>

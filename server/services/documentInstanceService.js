@@ -256,7 +256,7 @@ export const buildInvoiceSourceData = async ({
   const paymentInstructions = String(branding.paymentInstructions || '').trim();
   const footerNote = String(branding.invoiceFooter || '').trim();
   const logoHtml = branding.logoUrl
-    ? buildImageHtml(branding.logoUrl, branding.name || 'HDN CAR', 'max-height:64px;max-width:168px;')
+    ? buildImageHtml(branding.logoUrl, branding.name || 'MOST BENZ CAR', 'max-height:64px;max-width:168px;')
       .replace('<img ', '<img class="inv-logo" ')
     : '';
   const amountWords = amountToFrenchMadWords(totalAmount, { currency });
@@ -271,7 +271,7 @@ export const buildInvoiceSourceData = async ({
     company_logo_html: logoHtml,
     agency_brand_name_html: logoHtml
       ? ''
-      : `<div class="inv-brand-name is-fallback">${branding.name || 'HDN CAR'}</div>`,
+      : `<div class="inv-brand-name is-fallback">${branding.name || 'MOST BENZ CAR'}</div>`,
     customer_tax_id: taxId,
     customer_tax_id_line: taxId ? `Réf. / IF client : ${taxId}` : '',
     payment_reference_line: paymentRef ? ` · Réf. : ${paymentRef}` : '',

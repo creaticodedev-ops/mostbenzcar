@@ -4,7 +4,7 @@ import { BRAND_NAME } from '../../constants/brand'
 export default function HeroCarStage() {
   return (
     <div className="hx-stage">
-      <span className="hx-word" aria-hidden="true">HDN</span>
+      <span className="hx-word" aria-hidden="true">MBC</span>
       <div className="hx-car">
         <span className="hx-shadow" aria-hidden="true" />
         <picture>

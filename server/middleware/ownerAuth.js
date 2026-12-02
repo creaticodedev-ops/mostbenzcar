@@ -1,9 +1,13 @@
+import User from '../models/User.js';
 import {
   evaluateLicense,
   syncLicenseStatus,
   LICENSE_EXPIRED_CODE,
 } from '../services/licenseService.js';
 import { BRAND_NAME } from '../utils/brand.js';
+
+const isSelfService = (req) =>
+  /\/api\/owner\/account(?:\/|$|\?)|\/api\/owner\/update-image/.test(req.originalUrl || '');
 
 /**
  * Ensures the authenticated user is the agency owner AND has an active license/trial.
@@ -38,6 +42,35 @@ export const requireOwner = async (req, res, next) => {
           allowed: false,
         },
       });
+    }
+
+    req.actor = req.user;
+    if (req.user.agencyOwner && !isSelfService(req)) {
+      const permissions = Array.isArray(req.user.permissions) ? req.user.permissions : [];
+      if (!permissions.length) {
+        return res.status(403).json({
+          success: false,
+          message: 'This staff account has no permissions',
+          code: 'PERMISSION_DENIED',
+        });
+      }
+
+      const agency = await User.findById(req.user.agencyOwner).select('-password');
+      if (!agency || agency.role !== 'owner' || String(agency._id) === String(req.user._id)) {
+        return res.status(403).json({
+          success: false,
+          message: 'This staff account is not linked to an agency',
+        });
+      }
+
+      const scoped = agency.toObject();
+      scoped.permissions = permissions;
+      scoped.role = 'owner';
+      scoped.accountStatus = req.user.accountStatus || 'active';
+      scoped.tokenVersion = req.user.tokenVersion || 0;
+      scoped.name = req.user.name;
+      scoped.email = req.user.email;
+      req.user = scoped;
     }
 
     next();

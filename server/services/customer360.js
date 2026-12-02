@@ -37,13 +37,13 @@ export const ensureReferralCode = async (guest) => {
     .slice(-6)
     .toUpperCase() || 'GUEST';
   const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
-  let code = `HDN-${seed}${rand}`.slice(0, 16);
+  let code = `MBC-${seed}${rand}`.slice(0, 16);
   const clash = await GuestCustomer.findOne({
     owner: guest.owner,
     referralCode: code,
     _id: { $ne: guest._id },
   }).select('_id').lean();
-  if (clash) code = `HDN-${rand}${Date.now().toString(36).slice(-4).toUpperCase()}`;
+  if (clash) code = `MBC-${rand}${Date.now().toString(36).slice(-4).toUpperCase()}`;
   guest.referralCode = code;
   return code;
 };

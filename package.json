@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed:dev": "node server/scripts/initLocalDev.js",
+    "mongo:dev": "node server/scripts/startLocalMongo.js"
+  },
   "dependencies": {
     "framer-motion": "^12.42.2",
     "motion": "^12.42.2",

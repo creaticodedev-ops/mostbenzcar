@@ -12,7 +12,7 @@
  * so historical bookings keep resolving to the same CRM profile.
  */
 
-const PLACEHOLDER_DOMAIN = '@local.americonfort';
+const PLACEHOLDER_DOMAIN = '@local.mostbenzcar';
 const PLACEHOLDER_PREFIX = 'walkin+';
 
 /** Phone-derived CRM identity for a desk booking without an email. */

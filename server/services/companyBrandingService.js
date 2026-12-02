@@ -1,7 +1,7 @@
 /**
- * Centralized HDN CAR company / invoice branding.
- * Official legal identifiers are the single source of truth for defaults —
- * AgencySettings.companyProfile may override any field without inventing new IDs.
+ * MOST BENZ CAR company / invoice branding.
+ * Legal identifiers, address, phone, and email stay empty until configured.
+ * AgencySettings.companyProfile may override any field.
  */
 
 import fs from 'fs';
@@ -12,16 +12,16 @@ import { fileToDataUri } from '../utils/templateAssets.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const OFFICIAL_COMPANY_PROFILE = Object.freeze({
-  name: 'HDN CAR',
-  addressLine1: 'AB IBN BATTOUTA, QUARTIER AZIB DERAI',
-  addressLine2: 'SAFI, MAROC',
-  address: 'AB IBN BATTOUTA, QUARTIER AZIB DERAI, SAFI, MAROC',
-  phone: '+212 661 865 184',
-  email: 'haddanecar@gmail.com',
-  ice: '003790056000093',
-  if: '68379943',
-  rc: '16263',
-  accentColor: '#8F1F1F',
+  name: 'MOST BENZ CAR',
+  addressLine1: '',
+  addressLine2: '',
+  address: '',
+  phone: '',
+  email: '',
+  ice: '',
+  if: '',
+  rc: '',
+  accentColor: '#E60216',
   paymentInstructions: '',
   invoiceFooter: '',
   logoUrl: '',
@@ -30,12 +30,10 @@ export const OFFICIAL_COMPANY_PROFILE = Object.freeze({
   combinedStampSignatureUrl: '',
 });
 
-/** Bundled HDN CAR logo candidates (server-side, Puppeteer-safe). */
+/** Bundled MOST BENZ CAR logo candidates (server-side, Puppeteer-safe). */
 const DEFAULT_LOGO_CANDIDATES = [
-  path.join(__dirname, '..', 'assets', 'branding', 'hdn-car-logo.webp'),
-  path.join(__dirname, '..', 'assets', 'branding', 'hdn-car-logo.png'),
-  path.join(__dirname, '..', '..', 'client', 'src', 'assets', 'logo.webp'),
-  path.join(__dirname, '..', '..', 'client', 'public', 'images', 'logo.png'),
+  path.join(__dirname, '..', 'assets', 'branding', 'mostbenzcar-logo.png'),
+  path.join(__dirname, '..', '..', 'client', 'public', 'brand', 'logo.png'),
 ];
 
 let cachedDefaultLogoDataUri = null;

@@ -8,7 +8,6 @@ import BookingExtras from './BookingExtras'
 import PaymentChoice from './PaymentChoice'
 import PriceLedger from './PriceLedger'
 import { serviceDisplayName } from '../../../../shared/optionalServices'
-import { WhatsAppButton } from '../forms/PremiumFormUI'
 import { booking } from '../ui/bookingUi'
 
 const fieldInput =
@@ -141,11 +140,35 @@ export default function ReservationPanel({
   )
   const lastStep = steps.length - 1
 
+  const airports = useMemo(
+    () => bookableLocations.filter((loc) => loc.locationType === 'airport'),
+    [bookableLocations],
+  )
+  const airportOn = airports.some((loc) => String(loc._id) === String(form.pickupLocationId))
+
+  const toggleAirport = () => {
+    if (!airports.length) return
+    if (airportOn) {
+      const office = bookableLocations.find((loc) => loc.locationType !== 'airport') || bookableLocations[0]
+      if (!office) return
+      const returnIsAirport = airports.some((loc) => String(loc._id) === String(form.returnLocationId))
+      setForm({
+        ...form,
+        pickupLocationId: office._id,
+        returnLocationId: returnIsAirport ? office._id : form.returnLocationId,
+      })
+      return
+    }
+    const airport = airports[0]
+    setForm({ ...form, pickupLocationId: airport._id, returnLocationId: airport._id })
+  }
+
   const locationOptions = useMemo(
     () =>
       bookableLocations.map((loc) => ({
         value: loc._id,
         label: formatFeeLabel(loc),
+        short: loc.name,
         keywords: `${loc.name} ${loc.address} ${loc.city || ''}`,
       })),
     [bookableLocations, formatFeeLabel],
@@ -257,25 +280,19 @@ export default function ReservationPanel({
     >
       <div ref={cardRef} className="cd-panel">
         <div className="cd-panel-head">
-          <p className="cd-panel-eyebrow">
-            <span aria-hidden="true" />
-            {t('carDetails.bookingTitle')}
-          </p>
-          <h2 className="cd-panel-title">{t('carDetails.bookingHeadline')}</h2>
-          <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted">{t('carDetails.bookingSubtitle')}</p>
-          <ul className="relative mt-4 flex flex-wrap gap-x-4 gap-y-2">
-            {[t('carDetails.trustNoCard'), t('carDetails.trustInstant'), t('carDetails.trustBestPrice')].map((item) => (
-              <li key={item} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink/75">
-                <svg className="h-3.5 w-3.5 text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-                  <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
-                </svg>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="relative mt-5">
-            <BookingStepper steps={steps} current={step} furthest={furthest} onStepSelect={goTo} />
+          <div className="cd-panel-title-row">
+            <span className="cd-panel-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="5" width="17" height="15" rx="2" />
+                <path d="M8 3.5V7M16 3.5V7M3.5 10h17" />
+              </svg>
+            </span>
+            <div>
+              <h2 className="cd-panel-title">{t('carDetails.bookingHeadline')}</h2>
+              <p className="cd-panel-lead">{t('carDetails.bookingSubtitle')}</p>
+            </div>
           </div>
+          <BookingStepper steps={steps} current={step} furthest={furthest} onStepSelect={goTo} />
         </div>
 
         <form onSubmit={onFormSubmit} className="px-5 py-5 sm:px-7 sm:py-6" noValidate>
@@ -329,6 +346,26 @@ export default function ReservationPanel({
                       />
                     </div>
                   </div>
+                  {airports.length ? (
+                    <button
+                      type="button"
+                      className={`cd-airport${airportOn ? ' is-on' : ''}`}
+                      aria-pressed={airportOn}
+                      onClick={toggleAirport}
+                    >
+                      <span className="cd-airport-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 16l20-6-20-6 4 6-4 6z" />
+                          <path d="M8 16v3M6.5 19h5" />
+                        </svg>
+                      </span>
+                      <span className="cd-airport-copy">
+                        <strong>{t('carDetails.airportDelivery')}</strong>
+                        <span>{t('carDetails.airportDeliveryHint')}</span>
+                      </span>
+                      <span className="cd-switch" aria-hidden="true"><span /></span>
+                    </button>
+                  ) : null}
                 </>
               ) : null}
 
@@ -461,8 +498,14 @@ export default function ReservationPanel({
                     </div>
                   ) : null}
                   <ReviewBlock title={t('carDetails.sectionTrip')} onEdit={() => goTo(0)} editLabel={t('carDetails.editStep')}>
-                    <p className="font-medium text-ink">{car.brand} {car.model}</p>
-                    <p>{daysLabel || t('carDetails.priceHint')}</p>
+                    <div className="cd-review-vehicle">
+                      {car.image ? <img src={car.image} alt="" /> : null}
+                      <div>
+                        <p className="font-medium text-ink">{car.brand} {car.model}</p>
+                        <p>{daysLabel || t('carDetails.priceHint')}</p>
+                        <p>{String(pickupDate || '').replace('T', ' ')} → {String(returnDate || '').replace('T', ' ')}</p>
+                      </div>
+                    </div>
                   </ReviewBlock>
                   <ReviewBlock title={t('carDetails.sectionLocations')} onEdit={() => goTo(0)} editLabel={t('carDetails.editStep')}>
                     <p>{t('carDetails.pickupLocation')}: {pickupShort || '—'}</p>
@@ -545,24 +588,29 @@ export default function ReservationPanel({
                   type="button"
                   onClick={goNext}
                   aria-disabled={Boolean(currentIssue)}
-                  className={`cd-cta booking-tap${currentIssue ? ' is-pending' : ''}`}
+                  className="cd-cta booking-tap"
                 >
                   {t('carDetails.continue')}
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5l7.5 7.5-7.5 7.5M21 12H3" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                   </svg>
                 </button>
               ) : (
-                <WhatsAppButton
+                <button
+                  type="submit"
                   disabled={submitting || !ready || Boolean(tripIssue || contactIssue || paymentIssue)}
-                  className="booking-tap !h-12 w-full !rounded-2xl !py-0 !text-[15px] !font-semibold active:scale-[0.99] transition-transform"
+                  className="cd-cta booking-tap"
                 >
                   {submitting ? t('carDetails.submitting') : t('carDetails.submitRequest')}
-                </WhatsAppButton>
+                </button>
               )}
             </div>
-            <p className="mt-3 text-center text-[12px] leading-relaxed text-muted">
-              {step < lastStep ? t('carDetails.takesTwoMinutes') : t('carDetails.requestHint')}
+            <p className="cd-reassure">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                <path strokeLinecap="round" d="M9 12l2 2 4-4" />
+              </svg>
+              <span>{step < lastStep ? t('carDetails.noCard') : t('carDetails.requestHint')}</span>
             </p>
           </div>
         </form>

@@ -32,7 +32,7 @@ const root = path.resolve(__dirname, '..');
 const branding = { ...OFFICIAL_COMPANY_PROFILE };
 const logoData = resolveDefaultCompanyLogoDataUri();
 const logoHtml = logoData
-  ? buildImageHtml(logoData, 'HDN CAR', 'max-height:64px;max-width:168px;').replace('<img ', '<img class="inv-logo" ')
+  ? buildImageHtml(logoData, 'MOST BENZ CAR', 'max-height:64px;max-width:168px;').replace('<img ', '<img class="inv-logo" ')
   : '';
 
 const fill = (html, vars) => html.replace(/\{\{(\w+)\}\}/g, (_, key) => (vars[key] != null ? String(vars[key]) : ''));
@@ -52,7 +52,7 @@ ${DEFAULT_INVOICE_CUSTOM_CSS}
 
 const base = {
   company_logo_html: logoHtml,
-  agency_brand_name_html: logoHtml ? '' : '<div class="inv-brand-name is-fallback">HDN CAR</div>',
+  agency_brand_name_html: logoHtml ? '' : '<div class="inv-brand-name is-fallback">MOST BENZ CAR</div>',
   agency_name: branding.name,
   agency_address_line1: branding.addressLine1,
   agency_address_line2: branding.addressLine2,
@@ -124,7 +124,7 @@ const rentalVars = {
     pickupDate: '28/10/2026 10:00',
     returnDate: '31/10/2026 10:00',
     pickupLocation: 'Aéroport Marrakech Menara',
-    returnLocation: 'Agence HDN CAR Safi',
+    returnLocation: 'Agence MOST BENZ CAR Safi',
   }),
   invoice_items_html: buildInvoiceItemsHtml([
     { description: 'Location — Mercedes-Benz Classe C', quantity: 3, unitPrice: 850 },

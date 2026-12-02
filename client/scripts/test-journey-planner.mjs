@@ -62,7 +62,11 @@ const test = (name, fn) => {
 }
 
 if (process.argv.includes('--live')) {
-  const api = 'https://api.hdncar.com'
+  const api = process.env.VITE_BASE_URL || process.env.SEO_API_ORIGIN || ''
+  if (!api || /hdncar|hdncarrental/i.test(api)) {
+    console.log('  skip live — set VITE_BASE_URL for this project')
+    process.exit(0)
+  }
   const { cars } = await (await fetch(`${api}/api/user/cars`)).json()
   const scenarios = [
     { ...base, travellers: 2, luggage: 'light', style: 'city' },

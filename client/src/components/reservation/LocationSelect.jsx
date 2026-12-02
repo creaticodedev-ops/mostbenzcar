@@ -202,8 +202,8 @@ const LocationSelect = ({
             <circle cx="12" cy="10" r="2.5" />
           </svg>
         </span>
-        <span className={`min-w-0 flex-1 truncate text-[15px] leading-none ${selected ? 'font-medium text-ink' : 'text-muted/55'}`}>
-          {selected ? selected.label : placeholder}
+        <span className={`min-w-0 flex-1 truncate text-[15px] leading-none ${selected ? 'font-medium text-ink' : 'text-muted/55'}`} title={selected?.label || ''}>
+          {selected ? (selected.short || selected.label) : placeholder}
         </span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-muted/70 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
           <path d="M6 9l6 6 6-6" />

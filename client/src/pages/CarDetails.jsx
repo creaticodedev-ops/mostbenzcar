@@ -37,6 +37,7 @@ import { SITE_NAME } from '../seo/constants'
 import PromotionBadge from '../components/PromotionBadge'
 import { getDisplayDailyPrices } from '../utils/promotionDisplay'
 import { carDisplayName } from '../utils/carDisplay'
+import { publicCopy } from '../utils/publicCopy'
 import './carDetails.css'
 
 const stroke = {
@@ -88,7 +89,8 @@ const toDateTimeLocal = (value) => {
 
 const formatFeeLabel = (location, currency, freeLabel) => {
   const fee = Number(location.deliveryFee) || 0
-  const base = `${location.name} — ${location.address}`
+  const address = publicCopy(location.address) || location.name
+  const base = address === location.name ? location.name : `${location.name} — ${address}`
   if (fee <= 0) return `${base} (${freeLabel})`
   return `${base} (+${currency}${fee})`
 }
@@ -676,7 +678,15 @@ const CarDetails = () => {
               currency: currency.trim(),
               dial: data.whatsappDial,
             })
-          confirmation.whatsappUrl = url
+          confirmation.whatsappUrl = url || ''
+          if (!url) {
+            waTab?.close()
+            toast.success(t('carDetails.whatsappNotConfigured', { id: confirmation.reservationId }), {
+              duration: 8000,
+            })
+            navigate('/booking-confirmation', { state: confirmation })
+            return
+          }
           const opened = waTab?.navigate(url)
           if (!opened) {
             toast.success(
@@ -791,6 +801,15 @@ const CarDetails = () => {
     { key: 'specCities', value: formatLocationsDisplay(car), icon: SpecIcons.pin },
   ].filter((spec) => spec.value !== '' && spec.value != null)
 
+  const publicFeatures = (Array.isArray(car.features) ? car.features : []).map(publicCopy).filter(Boolean)
+  const factIcon = {
+    condMin: SpecIcons.calendar,
+    condMax: SpecIcons.calendar,
+    condPickup: SpecIcons.pin,
+    condReturn: SpecIcons.pin,
+    condAdvance: SpecIcons.calendar,
+  }
+
   const seoSlug = uniqueCarSlug(car, cars)
   const seoPath = seoSlug ? `/cars/${seoSlug}` : `/car-details/${car._id}`
   const carName = `${car.brand || ''} ${car.model || ''}`.trim()
@@ -828,34 +847,29 @@ const CarDetails = () => {
       />
 
       <nav className="cd-crumbs" aria-label={t('carDetails.back')}>
-        <button type="button" onClick={() => navigate(-1)} className="cd-back booking-tap">
+        <button type="button" onClick={() => navigate('/cars')} className="cd-back booking-tap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M19 12H5" />
             <path d="M11 18l-6-6 6-6" />
           </svg>
           {t('carDetails.back')}
         </button>
-        {car.category ? (
-          <button
-            type="button"
-            onClick={() => {
-              navigate(`/cars?category=${encodeURIComponent(car.category)}`)
-              window.scrollTo(0, 0)
-            }}
-            className="cd-crumb booking-tap"
-          >
-            {car.category}
-          </button>
-        ) : null}
+        <span className="cd-crumb" aria-current="page">{displayName}</span>
       </nav>
 
       <div className="cd-layout">
         <header className="cd-head">
-          <p className="cd-kicker">
-            <span className="cd-kicker-rule" aria-hidden="true" />
-            {[car.category, car.year].filter(Boolean).join(' · ')}
-          </p>
-          <h1 className="cd-title">{displayName}</h1>
+          <div className="cd-head-copy">
+            <p className="cd-kicker">
+              <span className="cd-kicker-rule" aria-hidden="true" />
+              {[car.category, car.year].filter(Boolean).join(' · ')}
+            </p>
+            <h1 className="cd-title">
+              {car.brand ? <span>{car.brand}</span> : null}
+              <span>{car.model || displayName}</span>
+            </h1>
+            {publicCopy(car.description) ? <p className="cd-lead">{publicCopy(car.description)}</p> : null}
+          </div>
           <div className="cd-head-meta">
             <p className="cd-price">
               <span className="cd-price-label">{t('carDetails.startingFrom')}</span>
@@ -870,7 +884,9 @@ const CarDetails = () => {
                 <span className="cd-price-unit">{t('carDetails.perDay')}</span>
               </span>
             </p>
-            {car.isAvaliable ? <span className="cd-live">{t('carCard.available')}</span> : null}
+            {pickupDate && returnDate && !rulesLoading && dateCheck.ok ? (
+              <span className="cd-status is-open">{t('carDetails.periodOpen')}</span>
+            ) : null}
           </div>
         </header>
 
@@ -885,16 +901,25 @@ const CarDetails = () => {
 
         {specs.length ? (
           <section className="cd-specs" aria-label={t('carDetails.specsTitle')}>
-            <ul>
-              {specs.map(({ key, value, icon }) => (
-                <li key={key} className={key === 'specCities' ? 'is-wide' : undefined}>
-                  <span className="cd-spec-label">
-                    {icon}
-                    {t(`carDetails.${key}`)}
+            <ul className="cd-spec-strip">
+              {specs.map(({ key, value, icon }) => {
+                const fuel = key === 'specFuel' ? t(`carDetails.fuel.${value}`) : ''
+                const gear = key === 'specTransmission' ? t(`carDetails.gearbox.${value}`) : ''
+                const shown = (fuel && !fuel.startsWith('carDetails.'))
+                  ? fuel
+                  : (gear && !gear.startsWith('carDetails.'))
+                    ? gear
+                    : value
+                return (
+                <li key={key}>
+                  <span className="cd-spec-icon">{icon}</span>
+                  <span className="cd-spec-copy">
+                    <span className="cd-spec-label">{t(`carDetails.${key}`)}</span>
+                    <span className="cd-spec-value" title={String(shown)}>{shown}</span>
                   </span>
-                  <span className="cd-spec-value" title={String(value)}>{value}</span>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           </section>
         ) : null}
@@ -910,20 +935,13 @@ const CarDetails = () => {
             />
           ) : null}
 
-          {car.description ? (
-            <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.description')}</h2>
-              <p className="cd-desc">{car.description}</p>
-            </section>
-          ) : null}
-
-          {car.features?.length ? (
-            <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.features')}</h2>
-              <ul className="cd-features">
-                {car.features.map((item) => (
+          {publicFeatures.length ? (
+            <section className="cd-equip">
+              <h2>{t('carDetails.features')}</h2>
+              <ul>
+                {publicFeatures.map((item) => (
                   <li key={item}>
-                    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                       <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     {item}
@@ -934,16 +952,19 @@ const CarDetails = () => {
           ) : null}
 
           {conditions.length ? (
-            <section className="cd-block">
-              <h2 className="cd-block-title">{t('carDetails.conditionsTitle')}</h2>
-              <dl className="cd-conditions">
+            <section className="cd-facts">
+              <h2>{t('carDetails.conditionsTitle')}</h2>
+              <ul>
                 {conditions.map(({ key, value }) => (
-                  <div key={key}>
-                    <dt>{t(`carDetails.${key}`)}</dt>
-                    <dd>{value}</dd>
-                  </div>
+                  <li key={key}>
+                    <span className="cd-info-icon" aria-hidden="true">{factIcon[key] || SpecIcons.calendar}</span>
+                    <span>
+                      <span className="cd-info-label">{t(`carDetails.${key}`)}</span>
+                      <span className="cd-info-value">{value}</span>
+                    </span>
+                  </li>
                 ))}
-              </dl>
+              </ul>
             </section>
           ) : null}
         </div>

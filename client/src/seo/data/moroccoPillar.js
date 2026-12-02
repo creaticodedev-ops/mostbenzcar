@@ -2,18 +2,18 @@ export const MOROCCO_PILLAR = {
   path: '/location-voiture-maroc',
   title: 'Location voiture Maroc — agence et réservation en ligne',
   description:
-    'Location de voiture au Maroc avec HDN Car : flotte récente, prise en charge ville ou aéroport, tarifs clairs. Casablanca, Marrakech, Rabat, Agadir et plus.',
+    'Location de voiture au Maroc avec MOST BENZ CAR : flotte récente, prise en charge ville ou aéroport, tarifs clairs. Casablanca, Marrakech, Rabat, Agadir et plus.',
   h1: 'Location de voiture au Maroc',
   intro:
-    'HDN Car est une agence de location de voitures basée à Safi, qui accompagne voyageurs et professionnels sur les grands axes du Maroc. Que vous atterrissiez à Casablanca ou Marrakech, ou que vous partiez en road trip vers l’Atlas, Essaouira ou le nord, notre flotte et nos points de prise en charge actifs vous permettent de réserver en ligne puis de finaliser simplement (y compris via WhatsApp).',
+    'MOST BENZ CAR propose la location de voitures au Maroc pour voyageurs et professionnels. Les points de prise en charge affichés sont ceux réellement ouverts à vos dates. Aucune adresse d’agence n’est publiée tant qu’elle n’est pas confirmée.',
   sections: [
     {
-      heading: 'Pourquoi louer avec HDN Car ?',
+      heading: 'Pourquoi louer avec MOST BENZ CAR ?',
       body: 'Véhicules entretenus, catégories du économique au SUV, options boîte automatique selon stock, et transparence sur les frais de lieu. Notre équipe locale connaît les contraintes réelles : médinas, autoroutes à péage, et documents exigés à la remise des clés.',
     },
     {
       heading: 'Agence location voiture Maroc — couverture',
-      body: 'Siège à Safi, avec des points de retrait actifs (dont aéroports Casablanca CMN et Marrakech RAK lorsqu’ils sont ouverts à la réservation) et possibilité de livraison / prise en charge selon les villes desservies. Les pages villes et aéroports de ce site reflètent uniquement des services réellement proposés.',
+      body: 'Les prises en charge et livraisons dépendent des lieux actifs dans le système de réservation. Les pages villes et aéroports ne décrivent que des services réellement proposés.',
     },
     {
       heading: 'Comment réserver ?',

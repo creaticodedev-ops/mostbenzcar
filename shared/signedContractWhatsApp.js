@@ -76,7 +76,7 @@ export const normalizeShareLanguage = (language) => {
 
 export const buildSignedContractWhatsAppMessage = ({
   language = 'en',
-  brand = 'HDN Car',
+  brand = 'MOST BENZ CAR',
   name = '',
   reservationId = '',
   vehicle = '',

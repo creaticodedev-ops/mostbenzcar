@@ -66,12 +66,12 @@ const sendShareHtml = (res, status, message) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
   res.send(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HDN Car</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:36rem;line-height:1.5;color:#1a1a1a"><p>${escapeHtml(message)}</p></body></html>`,
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOST BENZ CAR</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:36rem;line-height:1.5;color:#1a1a1a"><p>${escapeHtml(message)}</p></body></html>`,
   );
 };
 
 const allowPdfFraming = (res) => {
-  const origins = (process.env.CLIENT_URL || "https://hdncar.com,https://www.hdncar.com,http://localhost:5173")
+  const origins = (process.env.CLIENT_URL || "http://localhost:5173")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
@@ -708,7 +708,7 @@ export const streamSignedContractPdf = async (req, res) => {
       return sendShareHtml(
         res,
         403,
-        "This signed contract link is invalid or has expired. Please contact HDN Car.",
+        "This signed contract link is invalid or has expired. Please contact MOST BENZ CAR.",
       );
     }
 
@@ -717,7 +717,7 @@ export const streamSignedContractPdf = async (req, res) => {
       return sendShareHtml(
         res,
         404,
-        "This signed contract link is no longer available. Please contact HDN Car.",
+        "This signed contract link is no longer available. Please contact MOST BENZ CAR.",
       );
     }
 
@@ -727,7 +727,7 @@ export const streamSignedContractPdf = async (req, res) => {
       return sendShareHtml(
         res,
         404,
-        "The signed contract is not available yet. Please contact HDN Car.",
+        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
       );
     }
 
@@ -738,7 +738,7 @@ export const streamSignedContractPdf = async (req, res) => {
       return sendShareHtml(
         res,
         404,
-        "The signed contract is not available yet. Please contact HDN Car.",
+        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
       );
     }
 
@@ -747,7 +747,7 @@ export const streamSignedContractPdf = async (req, res) => {
       return sendShareHtml(
         res,
         404,
-        "The signed contract is not available yet. Please contact HDN Car.",
+        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
       );
     }
 
@@ -770,7 +770,7 @@ export const streamSignedContractPdf = async (req, res) => {
     return sendShareHtml(
       res,
       500,
-      "The signed contract is temporarily unavailable. Please contact HDN Car.",
+      "The signed contract is temporarily unavailable. Please contact MOST BENZ CAR.",
     );
   }
 };
@@ -875,8 +875,8 @@ export const sendTestEmail = async (req, res) => {
     }
     const result = await sendEmail({
       to,
-      subject: "HDN Car — SMTP test",
-      html: `<p>This is a test email from HDN Car.</p><p>If you received this, SMTP delivery is working.</p><p>${new Date().toISOString()}</p>`,
+      subject: "MOST BENZ CAR — SMTP test",
+      html: `<p>This is a test email from MOST BENZ CAR.</p><p>If you received this, SMTP delivery is working.</p><p>${new Date().toISOString()}</p>`,
     });
     res.status(result.success ? 200 : 502).json({
       success: result.success,

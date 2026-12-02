@@ -23,7 +23,7 @@ const check = (name, fn) => {
 console.log('verify-signed-contract-whatsapp');
 
 const sample = {
-  brand: 'HDN Car',
+  brand: 'MOST BENZ CAR',
   name: 'Amine El Fassi',
   reservationId: 'RES-2026-1042',
   vehicle: 'Dacia Duster (A-1042)',
@@ -45,7 +45,7 @@ check('English message is personalized', () => {
   assert.match(text, /31 Aug 2026/);
   assert.match(text, /3 Sep 2026/);
   assert.match(text, /signed\.pdf/);
-  assert.match(text, /\*HDN Car\*/);
+  assert.match(text, /\*MOST BENZ CAR\*/);
   assert.match(text, /successfully signed and finalized/);
 });
 

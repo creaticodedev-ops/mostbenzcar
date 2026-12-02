@@ -23,9 +23,9 @@ export const booking = {
 
   /** CTAs */
   btnPrimary:
-    'inline-flex h-12 items-center justify-center gap-2 rounded-[0.9rem] bg-primary px-6 text-[15px] font-semibold text-white transition duration-200 hover:bg-primary-dull hover:shadow-[0_14px_28px_-16px_rgba(143,31,31,0.7)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55',
+    'inline-flex h-12 items-center justify-center gap-2 rounded-[0.45rem] bg-primary-dull px-6 text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition duration-200 hover:bg-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55',
   btnSecondary:
-    'inline-flex h-12 items-center justify-center gap-2 rounded-[0.9rem] border border-borderColor/90 bg-white px-6 text-[15px] font-semibold text-ink transition duration-200 hover:bg-light hover:border-ink/20 active:scale-[0.99]',
+    'inline-flex h-12 items-center justify-center gap-2 rounded-[0.45rem] border border-ink/15 bg-white px-6 text-[15px] font-semibold text-ink transition duration-200 hover:border-ink active:scale-[0.99]',
   btnGhost:
     'inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-ink/10 px-6 text-[15px] font-medium text-ink transition hover:border-primary hover:text-primary',
 

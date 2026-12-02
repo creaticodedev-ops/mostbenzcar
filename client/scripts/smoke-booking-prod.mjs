@@ -1,5 +1,9 @@
-const origin = 'https://www.hdncar.com'
-const api = 'https://api.hdncar.com'
+const origin = process.env.SEO_VERIFY_ORIGIN || ''
+const api = process.env.VITE_BASE_URL || process.env.SEO_API_ORIGIN || ''
+if (!origin || !api || /hdncar|hdncarrental/i.test(`${origin} ${api}`)) {
+  console.log('smoke-booking-prod: skipped — set SEO_VERIFY_ORIGIN and VITE_BASE_URL for this project')
+  process.exit(0)
+}
 
 const check = async (name, fn) => {
   try {

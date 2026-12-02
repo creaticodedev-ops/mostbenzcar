@@ -15,7 +15,7 @@ const GuideHubPage = () => {
     <div className="page-shell page-pad mx-auto max-w-3xl pb-16 pt-8">
       <SeoHead
         title="Guides location voiture Maroc"
-        description="Conseils pratiques HDN Car : documents, conduite, assurance, caution, SUV, aéroports et location économique au Maroc."
+        description="Conseils pratiques MOST BENZ CAR : documents, conduite, assurance, caution, SUV, aéroports et location économique au Maroc."
         path={path}
         jsonLd={[breadcrumbJsonLd(breadcrumbs)]}
       />

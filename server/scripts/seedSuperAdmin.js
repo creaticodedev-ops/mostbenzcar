@@ -7,7 +7,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import User from '../models/User.js';
-import { buildMongoUri } from '../configs/db.js';
+import { connectMongo } from '../configs/db.js';
 
 const seed = async () => {
   if (!process.env.MONGODB_URI) {
@@ -15,9 +15,13 @@ const seed = async () => {
     process.exit(1);
   }
 
-  const email = (process.env.SUPERADMIN_EMAIL || 'superadmin@americonfort.com').trim().toLowerCase();
-  const password = process.env.SUPERADMIN_PASSWORD || 'SuperAdmin123!';
+  const email = (process.env.SUPERADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.SUPERADMIN_PASSWORD || '';
   const name = process.env.SUPERADMIN_NAME || 'Super Admin';
+  if (!email || !password || password.length < 12) {
+    console.error('Set SUPERADMIN_EMAIL and a SUPERADMIN_PASSWORD of at least 12 characters.');
+    process.exit(1);
+  }
 
   if (password.length < 8) {
     console.error('SUPERADMIN_PASSWORD must be at least 8 characters');
@@ -28,7 +32,7 @@ const seed = async () => {
     process.exit(1);
   }
 
-  await mongoose.connect(buildMongoUri(process.env.MONGODB_URI));
+  await connectMongo(process.env.MONGODB_URI);
 
   const existing = await User.findOne({ email });
   if (existing) {
@@ -56,7 +60,7 @@ const seed = async () => {
       password: hashed,
       role: 'superadmin',
       accountStatus: 'active',
-      agencyName: 'HDN Car',
+      agencyName: 'MOST BENZ CAR',
       licenseStatus: 'active',
       licensedAt: new Date(),
     });

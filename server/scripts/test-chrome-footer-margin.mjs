@@ -10,12 +10,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '..', 'uploads', 'invoice-footer-qa');
 
 const footer = buildChromePageFooterTemplate(renderTemplate(DEFAULT_INVOICE_FOOTER, {
-  agency_name: 'HDN CAR',
+  agency_name: 'MOST BENZ CAR',
   agency_address: 'AB IBN BATTOUTA, QUARTIER AZIB DERAI, SAFI, MAROC',
   agency_phone: '+212 661 865 184',
-  agency_email: 'haddanecar@gmail.com',
-  agency_ice: '003790056000093',
-  agency_if: '68379943',
+  agency_email: 'billing@example.com',
+  agency_ice: '',
+  agency_if: '',
   agency_rc: '16263',
   invoice_footer_note: '',
 }));

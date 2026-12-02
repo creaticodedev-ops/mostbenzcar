@@ -33,6 +33,13 @@ const userSchema = new mongoose.Schema({
     agencyName: { type: String, default: '' },
 
     /**
+     * Staff delegate. When set, login stays this user (permissions, password)
+     * but agency data is read and written as agencyOwner.
+     * A delegate with an empty permission list is rejected.
+     */
+    agencyOwner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+
+    /**
      * Account gate (independent of license trial).
      * active    → can log in (subject to license for owners)
      * suspended → temporary lock

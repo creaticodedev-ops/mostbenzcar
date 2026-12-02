@@ -1,4 +1,4 @@
-# https://hdncar.com/robots.txt
+# Replace the sitemap host with the confirmed MOST BENZ CAR domain before launch.
 User-agent: *
 Allow: /
 
@@ -16,8 +16,7 @@ Disallow: /complete-booking/
 Disallow: /booking-confirmation
 Disallow: /booking-confirmation/
 
-# API (same-origin proxy or accidental exposure)
 Disallow: /api
 Disallow: /api/
 
-Sitemap: https://hdncar.com/sitemap.xml
+Sitemap: /sitemap.xml

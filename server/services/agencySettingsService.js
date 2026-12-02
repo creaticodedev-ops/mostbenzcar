@@ -30,29 +30,30 @@ export const getOrCreateAgencySettings = async (ownerId) => {
     });
     return doc;
   }
-  // Seed official legal defaults once without overwriting customized branding assets.
+  // Do not invent legal identifiers. Only fill a missing display name,
+  // and clear a copied previous-agency profile if one is still stored.
   if (!doc.companyProfile || typeof doc.companyProfile !== 'object') {
     doc.companyProfile = { ...OFFICIAL_COMPANY_PROFILE };
     await doc.save();
   } else {
     const current = doc.companyProfile.toObject?.() || doc.companyProfile;
-    const needsSeed = !String(current.ice || '').trim()
-      || !String(current.if || '').trim()
-      || !String(current.rc || '').trim()
-      || !String(current.address || current.addressLine1 || '').trim();
-    if (needsSeed) {
-      doc.companyProfile = applyCompanyProfilePatch(OFFICIAL_COMPANY_PROFILE, {
-        ...current,
-        ice: current.ice || OFFICIAL_COMPANY_PROFILE.ice,
-        if: current.if || OFFICIAL_COMPANY_PROFILE.if,
-        rc: current.rc || OFFICIAL_COMPANY_PROFILE.rc,
-        addressLine1: current.addressLine1 || OFFICIAL_COMPANY_PROFILE.addressLine1,
-        addressLine2: current.addressLine2 || OFFICIAL_COMPANY_PROFILE.addressLine2,
-        address: current.address || OFFICIAL_COMPANY_PROFILE.address,
-        phone: current.phone || OFFICIAL_COMPANY_PROFILE.phone,
-        email: current.email || OFFICIAL_COMPANY_PROFILE.email,
-        name: current.name || OFFICIAL_COMPANY_PROFILE.name,
+    const legacyName = /hdn/i.test(String(current.name || ''));
+    if (legacyName) {
+      doc.companyProfile = applyCompanyProfilePatch(current, {
+        name: OFFICIAL_COMPANY_PROFILE.name,
+        addressLine1: '',
+        addressLine2: '',
+        address: '',
+        phone: '',
+        email: '',
+        ice: '',
+        if: '',
+        rc: '',
+        accentColor: OFFICIAL_COMPANY_PROFILE.accentColor,
       });
+      await doc.save();
+    } else if (!String(current.name || '').trim()) {
+      doc.companyProfile = applyCompanyProfilePatch(current, { name: OFFICIAL_COMPANY_PROFILE.name });
       await doc.save();
     }
   }

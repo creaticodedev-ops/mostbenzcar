@@ -1,4 +1,5 @@
 import { serviceCopy, serviceName, ServiceIcon } from './bookingGlyphs'
+import { publicCopy } from '../../utils/publicCopy'
 
 const money = (currency, amount) => `${currency}${amount}`
 
@@ -22,9 +23,9 @@ export default function BookingExtras({
         const quantity = qtyOf(service.key)
         const on = quantity > 0
         const max = Math.max(1, Number(service.maxQuantity) || 1)
-        const name = serviceName(service, language)
-        const description = serviceCopy(service, 'description', language)
-        const conditions = serviceCopy(service, 'conditions', language)
+        const name = publicCopy(serviceName(service, language)) || serviceName(service, language)
+        const description = publicCopy(serviceCopy(service, 'description', language))
+        const conditions = publicCopy(serviceCopy(service, 'conditions', language))
         const configured = service.price != null && service.pricingType !== 'quote'
         let priceLabel = t('carDetails.extrasUnconfigured')
         if (configured && Number(service.price) === 0) priceLabel = t('carDetails.free')

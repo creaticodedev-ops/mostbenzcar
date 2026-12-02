@@ -28,8 +28,13 @@ export const plainBookingSettings = (raw) => {
   return { ...raw };
 };
 
+const envMinRentalDays = Number(process.env.MIN_RENTAL_DAYS);
+const defaultMinRentalDays = Number.isFinite(envMinRentalDays) && envMinRentalDays >= 1
+  ? Math.min(365, Math.round(envMinRentalDays))
+  : 1;
+
 export const DEFAULT_BOOKING_SETTINGS = {
-  minRentalDays: 1,
+  minRentalDays: defaultMinRentalDays,
   maxRentalDays: 90,
   advanceBookingDays: 365,
   cancellationPolicyText: '',

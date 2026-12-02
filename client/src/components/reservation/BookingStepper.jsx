@@ -21,62 +21,33 @@ export default function BookingStepper({ steps, current, furthest = 0, onStepSel
   const reduceMotion = useReducedMotion()
 
   return (
-    <ol className="flex items-start gap-1.5" role="list">
+    <ol className="cd-steps" role="list">
       {steps.map((step, i) => {
         const done = i < current
         const active = i === current
         const reachable = i <= furthest
-        const state = done ? 'done' : active ? 'active' : 'todo'
+        const state = done ? 'is-done' : active ? 'is-active' : 'is-todo'
 
         return (
-          <li key={step.key} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-            <div className="flex w-full items-center gap-1.5">
-              <span
-                className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
-                  i === 0 ? 'bg-transparent' : done || active ? 'bg-primary/70' : 'bg-borderColor'
-                }`}
-                aria-hidden
-              />
+          <li key={step.key} className={state}>
+            <div className="cd-step-rail">
+              <span className={`cd-step-line${i === 0 ? ' is-empty' : ''}${done || active ? ' is-hot' : ''}`} aria-hidden />
               <button
                 type="button"
                 disabled={!reachable || active}
                 onClick={() => reachable && !active && onStepSelect?.(i)}
                 aria-current={active ? 'step' : undefined}
-                aria-label={`${step.label}${done ? ' ✓' : ''}`}
-                // after:-inset-2 widens the tap target to ~44px without growing the dot.
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition duration-200 after:absolute after:-inset-2 after:content-[''] ${
-                  state === 'active'
-                    ? 'bg-primary text-white shadow-[0_8px_20px_-8px_rgba(143,31,31,0.75)]'
-                    : state === 'done'
-                      ? 'bg-primary/10 text-primary ring-1 ring-primary/25 hover:bg-primary/15 cursor-pointer'
-                      : 'bg-light text-muted ring-1 ring-borderColor/80'
-                } ${!reachable || active ? '' : 'cursor-pointer'} disabled:cursor-default`}
+                aria-label={step.label}
+                className="cd-step-dot"
               >
                 {active && !reduceMotion ? (
-                  <Motion.span
-                    layoutId="booking-step-halo"
-                    className="absolute -inset-1 rounded-full ring-2 ring-primary/20"
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    aria-hidden
-                  />
+                  <Motion.span className="cd-step-halo" aria-hidden />
                 ) : null}
-                <span className="relative">{done ? <Check /> : i + 1}</span>
+                <span>{done ? <Check /> : i + 1}</span>
               </button>
-              <span
-                className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
-                  i === steps.length - 1 ? 'bg-transparent' : done ? 'bg-primary/70' : 'bg-borderColor'
-                }`}
-                aria-hidden
-              />
+              <span className={`cd-step-line${i === steps.length - 1 ? ' is-empty' : ''}${done ? ' is-hot' : ''}`} aria-hidden />
             </div>
-            <span
-              className={`w-full truncate px-0.5 text-center text-[10px] font-medium leading-tight transition-colors duration-200 sm:text-[11px] ${
-                active ? 'font-semibold text-ink' : done ? 'text-ink/55' : 'text-muted/70'
-              }`}
-              title={step.label}
-            >
-              {step.label}
-            </span>
+            <span className="cd-step-label">{step.label}</span>
           </li>
         )
       })}

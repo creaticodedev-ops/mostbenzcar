@@ -1,5 +1,5 @@
 /**
- * Diagnose the public TLS certificate on api.hdncar.com.
+ * Diagnose the TLS certificate on API_TLS_HOST.
  *
  * Does not disable verification for API calls. If this machine is behind
  * SSL inspection (FortiGate, etc.), the presented issuer will not match
@@ -10,7 +10,11 @@
 import tls from 'node:tls'
 import https from 'node:https'
 
-const HOST = process.env.API_TLS_HOST || 'api.hdncar.com'
+const HOST = process.env.API_TLS_HOST || ''
+if (!HOST || /hdncar|hdncarrental/i.test(HOST)) {
+  console.log('check-api-tls: skipped — set API_TLS_HOST to this project API host')
+  process.exit(0)
+}
 const EXPECTED_ISSUER_O = 'Google Trust Services'
 
 const inspect = (servername) =>
@@ -93,17 +97,14 @@ if (isFortinet) {
   )
   console.log(`
 This is local HTTPS interception (FortiGate ${issuerCN}), not a broken Render cert.
-Public CT logs issue api.hdncar.com under Google Trust Services WE1.
+This is local HTTPS interception, not a broken certificate on the MOST BENZ CAR API.
 
 Fix on this network:
-  • Install the FortiGate CA into the OS/browser trust store, or
+  • Install the inspection CA into the OS/browser trust store, or
   • Exclude ${HOST} from SSL deep inspection, or
-  • Test from a network without inspection (phone LTE).
+  • Test from a network without inspection.
 
-Optional Cloudflare (after Render shows the custom domain cert as Issued):
-  • DNS: CNAME api → hdncarrental-api.onrender.com, Proxied (orange cloud)
-  • SSL/TLS mode: Full (strict)
-  Browsers then terminate TLS at Cloudflare, same as hdncar.com.
+Point DNS only at this project's own API host. Do not reuse another agency's Render service.
 `)
 } else {
   check(`issuer is ${EXPECTED_ISSUER_O}`, isGts, issuerO || issuerCN)

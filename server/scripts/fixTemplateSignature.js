@@ -1,11 +1,11 @@
-import mongoose from 'mongoose';
 import ExportTemplate from '../models/ExportTemplate.js';
 
 async function fixTemplateSignaturePlaceholder() {
   console.log('\n=== TEMPLATE FIX: ADD CUSTOMER SIGNATURE PLACEHOLDER ===\n');
 
   try {
-    await mongoose.connect('mongodb://localhost:27017/car-rental');
+    const { connectMongo } = await import('../configs/db.js');
+    await connectMongo(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/mostbenzcar_dev');
     
     // Find all templates that might be missing the signature placeholder
     const templates = await ExportTemplate.find({ type: 'contract' });

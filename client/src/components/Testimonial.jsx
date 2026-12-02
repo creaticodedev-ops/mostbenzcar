@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext'
+import './home/homeSections.css'
 
 /** Official Google “G” mark colors — used for visual style only */
 const GoogleMark = ({ className = 'h-5 w-5' }) => (
@@ -26,13 +27,13 @@ const GoogleMark = ({ className = 'h-5 w-5' }) => (
 const Star = () => (
   <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" aria-hidden="true">
     <path
-      fill="#FABB05"
+      fill="#D4AF65"
       d="M10 1.5l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.27 5.06 16.7l.94-5.5-4-3.9 5.53-.8L10 1.5z"
     />
   </svg>
 )
 
-const AVATAR_COLORS = ['#4285F4', '#34A853', '#F9AB00', '#A142F4', '#EA4335', '#24C1E0']
+const AVATAR_COLORS = ['#111820']
 
 /** Slow continuous marquee — px per second (right → left) */
 const SCROLL_SPEED_PX_PER_SEC = 28
@@ -67,43 +68,28 @@ const TestimonialCard = ({ item, index }) => {
   const color = item.color || AVATAR_COLORS[index % AVATAR_COLORS.length]
 
   return (
-    <article className="rounded-2xl border border-[#e8eaed] bg-white p-5 shadow-[0_1px_2px_rgba(60,64,67,0.06)]">
-      <div className="flex items-start gap-3">
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
-          style={{ backgroundColor: color }}
-          aria-hidden="true"
-        >
+    <article className="mbc-quote">
+      <div className="mbc-quote-top">
+        <div className="mbc-avatar" style={{ backgroundColor: color }} aria-hidden="true">
           {initials}
         </div>
-
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold text-ink leading-tight">
-                {item.name}
-              </p>
-              <p className="mt-0.5 text-xs text-[#80868b]">{item.location}</p>
+              <h3 className="truncate">{item.name}</h3>
+              <p className="mbc-quote-meta">{item.location}</p>
             </div>
-            <GoogleMark className="mt-0.5 h-4 w-4 shrink-0 opacity-90" />
+            <GoogleMark className="mt-0.5 h-4 w-4 shrink-0" />
           </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <div className="flex items-center gap-0.5" aria-label="5 out of 5 stars">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} />
-              ))}
-            </div>
-            {item.date && (
-              <span className="text-xs text-[#80868b]">{item.date}</span>
-            )}
+          <div className="mbc-stars" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} />
+            ))}
+            {item.date ? <span className="mbc-quote-meta">{item.date}</span> : null}
           </div>
         </div>
       </div>
-
-      <p className="mt-3.5 text-[14px] leading-relaxed text-[#3c4043]">
-        {item.text}
-      </p>
+      <p>{item.text}</p>
     </article>
   )
 }
@@ -304,25 +290,15 @@ const Testimonial = () => {
   const testimonials = getArray('testimonials.items')
 
   return (
-    <section className="bg-white py-16 sm:py-20 md:py-24 page-pad page-shell overflow-x-hidden">
-      <div className="mx-auto max-w-3xl text-center">
-        <div className="mb-3 inline-flex items-center justify-center gap-2">
-          <GoogleMark className="h-[18px] w-[18px]" />
-          <span className="text-sm font-medium tracking-wide text-[#5f6368]">
-            {t('testimonials.googleLabel')}
-          </span>
-        </div>
-
-        <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-medium leading-tight text-ink">
-          {t('testimonials.title')}
-        </h2>
-        <p className="mx-auto mt-3 max-w-lg text-sm md:text-base font-light leading-relaxed text-muted">
-          {t('testimonials.subtitle')}
+    <section className="mbc-block mbc-block-muted page-pad page-shell overflow-x-hidden">
+      <div className="mbc-block-head is-center">
+        <p className="mbc-kicker">
+          <GoogleMark className="h-4 w-4" />
+          {t('testimonials.googleLabel')}
         </p>
-
-        <p className="mt-4 inline-flex items-center rounded-full border border-borderColor/80 bg-sand/40 px-3 py-1 text-[11px] font-medium tracking-wide text-muted">
-          {t('testimonials.disclaimer')}
-        </p>
+        <h2>{t('testimonials.title')}</h2>
+        <p className="mbc-block-lead">{t('testimonials.subtitle')}</p>
+        <p className="mbc-note">{t('testimonials.disclaimer')}</p>
       </div>
 
       <TestimonialCarousel testimonials={testimonials} />

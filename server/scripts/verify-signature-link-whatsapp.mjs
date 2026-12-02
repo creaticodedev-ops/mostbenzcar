@@ -25,7 +25,7 @@ const check = (name, fn) => {
 console.log('verify-signature-link-whatsapp');
 
 const sample = {
-  brand: 'HDN Car',
+  brand: 'MOST BENZ CAR',
   name: 'Amine El Fassi',
   reservationId: 'RES-2026-1042',
   vehicle: 'Dacia Duster (A-1042)',

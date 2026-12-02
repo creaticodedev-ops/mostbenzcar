@@ -249,7 +249,7 @@ const InvoiceComposer = ({
 
   const sharePreview = async () => {
     if (!previewHtml) return
-    const title = form.invoiceNumber ? `Facture ${form.invoiceNumber}` : 'Facture HDN CAR'
+    const title = form.invoiceNumber ? `Facture ${form.invoiceNumber}` : 'Facture MOST BENZ CAR'
     try {
       if (navigator.share) {
         const blob = new Blob([previewHtml], { type: 'text/html' })

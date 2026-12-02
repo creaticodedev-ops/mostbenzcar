@@ -342,7 +342,7 @@ export const normalizeCareLanguage = (language) => {
 export const buildCustomerCareWhatsAppMessage = ({
   templateId,
   language = 'en',
-  brand = 'HDN Car',
+  brand = 'MOST BENZ CAR',
   name = '',
   reservationId = '',
   vehicle = '',

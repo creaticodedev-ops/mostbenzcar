@@ -7,11 +7,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 
 const { pages, siteOrigin } = await collectSeoPages()
+const origin = siteOrigin || 'http://localhost:5173'
+if (!siteOrigin) {
+  console.warn('generate-sitemap: VITE_SITE_ORIGIN is not set. Wrote localhost URLs. Set the real domain before launch.')
+}
 
 const urls = pages
   .filter((p) => p.path)
   .map((p) => {
-    const loc = `${siteOrigin}${p.path === '/' ? '/' : p.path}`
+    const loc = `${origin}${p.path === '/' ? '/' : p.path}`
     return `  <url>
     <loc>${loc}</loc>
     <changefreq>${p.changefreq || 'weekly'}</changefreq>

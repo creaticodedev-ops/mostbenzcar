@@ -3,10 +3,10 @@ export const SEO_GUIDES = [
     slug: 'comment-louer-voiture-maroc',
     title: 'Comment louer une voiture au Maroc',
     description:
-      'Étapes claires pour louer une voiture au Maroc : réservation, documents, remise des clés, et conseils HDN Car.',
+      'Étapes claires pour louer une voiture au Maroc : réservation, documents, remise des clés, et conseils MOST BENZ CAR.',
     h1: 'Comment louer une voiture au Maroc',
     intro:
-      'Louer une voiture au Maroc est simple si vous anticipez documents, caution et lieu de prise en charge. Voici le parcours type avec HDN Car.',
+      'Louer une voiture au Maroc est simple si vous anticipez documents, caution et lieu de prise en charge. Voici le parcours type avec MOST BENZ CAR.',
     sections: [
       {
         heading: '1. Définir dates et lieu',
@@ -44,7 +44,7 @@ export const SEO_GUIDES = [
       },
       {
         heading: 'Identité et caution',
-        body: 'Passeport ou CIN, et moyen de paiement pour la caution selon le véhicule. HDN Car vous précise les modalités à la confirmation.',
+        body: 'Passeport ou CIN, et moyen de paiement pour la caution selon le véhicule. MOST BENZ CAR vous précise les modalités à la confirmation.',
       },
     ],
     faqs: [
@@ -99,7 +99,7 @@ export const SEO_GUIDES = [
       },
       {
         heading: 'Depuis l’aéroport Menara',
-        body: 'Lorsque le point RAK est actif chez HDN Car, la remise des clés se fait selon les instructions après confirmation. La ville est proche : prévoyez tout de même formalités et circulation en fin d’après-midi.',
+        body: 'Lorsque le point RAK est actif chez MOST BENZ CAR, la remise des clés se fait selon les instructions après confirmation. La ville est proche : prévoyez tout de même formalités et circulation en fin d’après-midi.',
       },
       {
         heading: 'Vers Essaouira ou l’Atlas',
@@ -189,7 +189,7 @@ export const SEO_GUIDES = [
     slug: 'suv-maroc',
     title: 'Location SUV Maroc — guide',
     description:
-      'Guide pour louer un SUV au Maroc : avantages, consommation, et liens vers le catalogue HDN Car.',
+      'Guide pour louer un SUV au Maroc : avantages, consommation, et liens vers le catalogue MOST BENZ CAR.',
     h1: 'Louer un SUV au Maroc',
     intro:
       'Le SUV rassure sur les longues étapes et les routes de montagne. Découvrez quand il vaut le surcoût par rapport à une compacte.',
@@ -205,10 +205,10 @@ export const SEO_GUIDES = [
     slug: 'location-aeroport-maroc',
     title: 'Location voiture aéroport Maroc',
     description:
-      'Louer à l’arrivée : Casablanca CMN, Marrakech RAK et autres aéroports actifs HDN Car.',
+      'Louer à l’arrivée : Casablanca CMN, Marrakech RAK et autres aéroports actifs MOST BENZ CAR.',
     h1: 'Location de voiture à l’aéroport au Maroc',
     intro:
-      'Atterrir et conduire le jour même fait gagner du temps. HDN Car ne publie des pages aéroport que pour les points réellement bookables.',
+      'Atterrir et conduire le jour même fait gagner du temps. MOST BENZ CAR ne publie des pages aéroport que pour les points réellement bookables.',
     sections: [
       {
         heading: 'Aéroports actifs',

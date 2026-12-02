@@ -160,8 +160,9 @@ export default function ReservationDateTimes({
         </p>
       ) : null}
       {spanReady ? (
-        <div className={`cd-dates${dateError ? ' is-invalid' : ''}`}>
+        <div className={dateError ? 'is-invalid' : undefined}>
           <DateRangePicker
+            variant="split"
             startDate={startISO}
             endDate={endISO}
             onChange={handleRangeChange}

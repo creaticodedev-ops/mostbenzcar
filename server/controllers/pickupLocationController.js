@@ -1,11 +1,13 @@
 import PickupLocation from "../models/PickupLocation.js";
 import { safeErrorMessage } from "../utils/helpers.js";
 
+const DEV_LOCATION_NOTE = 'DEV TEST DATA — not a confirmed commercial pickup point.';
+
 const defaultLocations = [
-    { name: 'Casablanca Airport', city: 'Casablanca', address: 'Mohammed V International Airport, Casablanca', locationType: 'airport', deliveryFee: 0, isActive: true },
-    { name: 'Marrakech Airport', city: 'Marrakech', address: 'Marrakech Menara Airport', locationType: 'airport', deliveryFee: 0, isActive: true },
-    { name: 'Rabat City Center', city: 'Rabat', address: 'Avenue Mohammed V, Rabat', locationType: 'office', deliveryFee: 0, isActive: true },
-    { name: 'Sale Office', city: 'Sale', address: 'Boulevard Mohammed VI, Sale', locationType: 'office', deliveryFee: 0, isActive: true },
+    { name: 'Casablanca Airport', city: 'Casablanca', address: `Mohammed V International Airport, Casablanca. ${DEV_LOCATION_NOTE}`, locationType: 'airport', deliveryFee: 0, isActive: true },
+    { name: 'Marrakech Airport', city: 'Marrakech', address: `Marrakech Menara Airport. ${DEV_LOCATION_NOTE}`, locationType: 'airport', deliveryFee: 0, isActive: true },
+    { name: 'Rabat City Center', city: 'Rabat', address: `Avenue Mohammed V, Rabat. ${DEV_LOCATION_NOTE}`, locationType: 'office', deliveryFee: 0, isActive: true },
+    { name: 'Sale Office', city: 'Sale', address: `Boulevard Mohammed VI, Sale. ${DEV_LOCATION_NOTE}`, locationType: 'office', deliveryFee: 0, isActive: true },
 ];
 
 const ALLOWED_TYPES = new Set(['airport', 'office', 'hotel', 'custom']);

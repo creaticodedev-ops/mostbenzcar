@@ -26,12 +26,12 @@ const template = {
 };
 
 const vars = {
-  agency_name: 'HDN CAR',
+  agency_name: 'MOST BENZ CAR',
   agency_address: 'AB IBN BATTOUTA, QUARTIER AZIB DERAI, SAFI, MAROC',
   agency_phone: '+212 661 865 184',
-  agency_email: 'haddanecar@gmail.com',
-  agency_ice: '003790056000093',
-  agency_if: '68379943',
+  agency_email: 'billing@example.com',
+  agency_ice: '',
+  agency_if: '',
   agency_rc: '16263',
   agency_address_line1: 'AB IBN BATTOUTA, QUARTIER AZIB DERAI',
   agency_address_line2: 'SAFI, MAROC',
@@ -49,7 +49,7 @@ const vars = {
   notes: '',
   payment_instructions: '',
   company_logo_html: '',
-  agency_brand_name_html: '<div class="inv-brand-name is-fallback">HDN CAR</div>',
+  agency_brand_name_html: '<div class="inv-brand-name is-fallback">MOST BENZ CAR</div>',
   invoice_reservation_meta_html: '',
   invoice_rental_section_html: '',
   invoice_items_html: Array.from({ length: 20 }, (_, i) => `<tr><td>Prestation ${i + 1}</td><td>1</td><td>100,00 MAD</td><td>100,00 MAD</td></tr>`).join(''),

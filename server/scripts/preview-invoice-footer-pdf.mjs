@@ -42,11 +42,11 @@ fs.mkdirSync(outDir, { recursive: true });
 const branding = { ...OFFICIAL_COMPANY_PROFILE };
 const logoData = resolveDefaultCompanyLogoDataUri();
 const logoHtml = logoData
-  ? buildImageHtml(logoData, 'HDN CAR', 'max-height:64px;max-width:168px;').replace('<img ', '<img class="inv-logo" ')
+  ? buildImageHtml(logoData, 'MOST BENZ CAR', 'max-height:64px;max-width:168px;').replace('<img ', '<img class="inv-logo" ')
   : '';
 
 const template = {
-  name: 'Facture HDN CAR',
+  name: 'Facture MOST BENZ CAR',
   type: 'invoice',
   headerHtml: DEFAULT_INVOICE_HEADER,
   bodyHtml: DEFAULT_INVOICE_BODY,
@@ -57,7 +57,7 @@ const template = {
 
 const baseVars = {
   company_logo_html: logoHtml,
-  agency_brand_name_html: logoHtml ? '' : '<div class="inv-brand-name is-fallback">HDN CAR</div>',
+  agency_brand_name_html: logoHtml ? '' : '<div class="inv-brand-name is-fallback">MOST BENZ CAR</div>',
   agency_name: branding.name,
   agency_address_line1: branding.addressLine1,
   agency_address_line2: branding.addressLine2,

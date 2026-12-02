@@ -11,8 +11,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const API = 'http://127.0.0.1:3000';
-const email = process.env.ADMIN_EMAIL || 'admin@americonfort.com';
-const password = process.env.ADMIN_PASSWORD || 'Admin123!';
+const email = process.env.ADMIN_EMAIL || '';
+const password = process.env.ADMIN_PASSWORD || '';
+if (!email || !password) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env');
+  process.exit(1);
+}
 
 const loginRes = await fetch(`${API}/api/user/login`, {
   method: 'POST',

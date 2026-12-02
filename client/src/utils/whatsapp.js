@@ -1,4 +1,4 @@
-/** wa.me deep links — no Meta API. Agency: +212 665 330 116 */
+/** wa.me deep links — no Meta API. Number comes from settings or VITE_WHATSAPP_BUSINESS_NUMBER. */
 
 import { BRAND_NAME } from '../constants/brand'
 import { customerEmail } from './customerEmail'
@@ -8,7 +8,7 @@ import {
   secondDriverShareName,
 } from '../../../shared/signatureLinkWhatsApp.js'
 
-export const DEFAULT_AGENCY_WHATSAPP = '212665330116'
+export const DEFAULT_AGENCY_WHATSAPP = ''
 
 export const normalizeWhatsAppDial = (phone) => {
   const digits = String(phone || '').replace(/\D/g, '')
@@ -21,8 +21,8 @@ export const getAgencyWhatsAppDial = () => {
   const raw =
     import.meta.env.VITE_WHATSAPP_BUSINESS_NUMBER ||
     import.meta.env.VITE_WHATSAPP_NUMBER ||
-    DEFAULT_AGENCY_WHATSAPP
-  return normalizeWhatsAppDial(raw) || DEFAULT_AGENCY_WHATSAPP
+    ''
+  return normalizeWhatsAppDial(raw)
 }
 
 const formatDateTime = (value) => {
@@ -53,9 +53,7 @@ export const buildWaMeUrl = (text, dial = getAgencyWhatsAppDial(), { allowEmptyD
     if (allowEmptyDial) {
       return text?.trim() ? `https://wa.me/?text=${encodeURIComponent(text)}` : 'https://wa.me/'
     }
-    return text?.trim()
-      ? `https://wa.me/${DEFAULT_AGENCY_WHATSAPP}?text=${encodeURIComponent(text)}`
-      : `https://wa.me/${DEFAULT_AGENCY_WHATSAPP}`
+    return ''
   }
   if (!text?.trim()) return `https://wa.me/${to}`
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`
@@ -106,8 +104,18 @@ export const createExternalTabOpener = () => {
 
   return {
     prepared: Boolean(tab && !tab.closed),
+    close() {
+      try {
+        if (tab && !tab.closed) tab.close()
+      } catch {
+        /* ignore */
+      }
+    },
     navigate(url) {
-      if (!url) return false
+      if (!url) {
+        this.close()
+        return false
+      }
       if (tab && !tab.closed) {
         try {
           tab.location.href = url

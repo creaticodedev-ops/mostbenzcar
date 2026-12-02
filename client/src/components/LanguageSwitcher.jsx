@@ -1,10 +1,12 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext'
+import { IconChevron, IconGlobe } from './home/icons'
 
 const LanguageSwitcher = ({ className = '', variant = 'default' }) => {
   const { language, setLanguage, t, languages } = useI18n()
   const [open, setOpen] = useState(false)
 
+  const isOnDark = variant === 'onDark'
   const isLight = variant === 'light'
   const isBare = variant === 'bare'
   const btnClass = isBare
@@ -12,6 +14,57 @@ const LanguageSwitcher = ({ className = '', variant = 'default' }) => {
     : isLight
       ? 'border-white/25 text-white/90 hover:bg-white/10'
       : 'border-borderColor text-ink hover:bg-sand/80'
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  if (isOnDark) {
+    return (
+      <div className={`mbc-lang ${className}`}>
+        <button
+          type="button"
+          className="mbc-lang-btn"
+          aria-label={t('nav.language')}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          onClick={() => setOpen((value) => !value)}
+        >
+          <IconGlobe />
+          <span>{language.toUpperCase()}</span>
+          <IconChevron />
+        </button>
+        {open ? (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+            <div className="mbc-lang-menu" role="listbox" aria-label={t('nav.language')}>
+              {languages.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  role="option"
+                  aria-selected={language === code}
+                  className={language === code ? 'is-active' : ''}
+                  onClick={() => {
+                    setLanguage(code)
+                    setOpen(false)
+                  }}
+                >
+                  <span>{code.toUpperCase()}</span>
+                  <span>{t(`languages.${code}`)}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <div className={`relative ${className}`}>
@@ -21,7 +74,8 @@ const LanguageSwitcher = ({ className = '', variant = 'default' }) => {
         className={`flex items-center gap-1 rounded-lg border text-sm transition-colors cursor-pointer ${
           isBare ? btnClass : `gap-1.5 px-2.5 py-1.5 ${btnClass}`
         }`}
-        aria-label="Change language"
+        aria-label={t('nav.language')}
+        aria-expanded={open}
       >
         <span className="font-medium tracking-wide">{language.toUpperCase()}</span>
         {!isBare && (

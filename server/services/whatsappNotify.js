@@ -9,7 +9,7 @@ import {
   secondDriverShareName,
 } from '../../shared/signatureLinkWhatsApp.js';
 
-export const DEFAULT_AGENCY_WHATSAPP = '212665330116';
+export const DEFAULT_AGENCY_WHATSAPP = '';
 
 export const normalizeWhatsAppDial = (phone) => {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -24,12 +24,13 @@ export const getAgencyWhatsAppDial = () => {
     process.env.WHATSAPP_BUSINESS_NUMBER ||
     process.env.WHATSAPP_TO ||
     process.env.AGENCY_PHONE ||
-    DEFAULT_AGENCY_WHATSAPP;
-  return normalizeWhatsAppDial(raw) || DEFAULT_AGENCY_WHATSAPP;
+    '';
+  return normalizeWhatsAppDial(raw);
 };
 
 export const buildWaMeUrl = (text, dial = getAgencyWhatsAppDial()) => {
-  const to = normalizeWhatsAppDial(dial) || DEFAULT_AGENCY_WHATSAPP;
+  const to = normalizeWhatsAppDial(dial);
+  if (!to) return '';
   if (!text?.trim()) return `https://wa.me/${to}`;
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 };

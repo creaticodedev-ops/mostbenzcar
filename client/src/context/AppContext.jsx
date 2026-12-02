@@ -40,6 +40,7 @@ export const AppProvider = ({ children })=>{
     const [cars, setCars] = useState([])
     const [carsLoading, setCarsLoading] = useState(true)
     const [pickupLocations, setPickupLocations] = useState([])
+    const [locationsStatus, setLocationsStatus] = useState('loading')
 
     const applyLicense = useCallback((nextLicense, nextUser) => {
       const resolved = nextLicense || nextUser?.license || null
@@ -56,12 +57,14 @@ export const AppProvider = ({ children })=>{
     }, [])
 
     const fetchPickupLocations = useCallback(async () => {
+        setLocationsStatus('loading')
         try {
             const { data } = await axios.get('/api/pickup-locations')
-            if (data.success) setPickupLocations(data.locations)
+            if (data.success) setPickupLocations(data.locations || [])
+            setLocationsStatus('ready')
         } catch (error) {
             console.error(getErrorMessage(error))
-            toast.error('Failed to load pickup locations')
+            setLocationsStatus('error')
         }
     }, [])
 
@@ -172,11 +175,11 @@ export const AppProvider = ({ children })=>{
         navigate, currency, axios, user, setUser,
         token, setToken, isOwner, setIsOwner, authReady, fetchUser, showLogin, setShowLogin, logout, fetchCars, cars, setCars, carsLoading,
         pickupDate, setPickupDate, returnDate, setReturnDate,
-        pickupLocations, fetchPickupLocations,
+        pickupLocations, locationsStatus, fetchPickupLocations,
         license, setLicense, licenseLocked, applyLicense, hasPermission,
     }), [
       navigate, currency, user, token, isOwner, authReady, fetchUser, showLogin, logout, fetchCars, cars, carsLoading,
-      pickupDate, returnDate, pickupLocations, fetchPickupLocations, license, licenseLocked, applyLicense, hasPermission,
+      pickupDate, returnDate, pickupLocations, locationsStatus, fetchPickupLocations, license, licenseLocked, applyLicense, hasPermission,
     ])
 
     return (

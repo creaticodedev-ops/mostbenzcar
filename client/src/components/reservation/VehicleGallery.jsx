@@ -1,25 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/I18nContext'
 import PromotionBadge from '../PromotionBadge'
-
-const pad = (n) => String(n).padStart(2, '0')
-
-/**
- * Merge the legacy single `image` with `images[]`, dropping blanks and duplicates
- * while keeping source order. Always yields at least one entry so the frame never
- * collapses.
- */
-const resolveGalleryImages = (car, fallback) => {
-  const seen = new Set()
-  const out = []
-  for (const raw of [car?.image, ...(Array.isArray(car?.images) ? car.images : [])]) {
-    const url = typeof raw === 'string' ? raw.trim() : ''
-    if (!url || seen.has(url)) continue
-    seen.add(url)
-    out.push(url)
-  }
-  return out.length ? out : [fallback]
-}
+import { vehiclePhotos } from '../../utils/publicCopy'
 
 const Chevron = ({ back = false }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -33,11 +15,12 @@ const Chevron = ({ back = false }) => (
  */
 export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
   const { t } = useI18n()
-  const images = useMemo(() => resolveGalleryImages(car, fallbackImage), [car, fallbackImage])
+  const images = useMemo(() => vehiclePhotos(car), [car])
   const [index, setIndex] = useState(0)
   const [prev, setPrev] = useState(null)
   const [direction, setDirection] = useState(1)
   const [failed, setFailed] = useState(() => new Set())
+  const [viewer, setViewer] = useState(false)
   const swipeStart = useRef(null)
   const stripRef = useRef(null)
 
@@ -95,6 +78,22 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     strip.scrollTo({ left, behavior: 'smooth' })
   }, [index])
 
+  useEffect(() => {
+    if (!viewer) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setViewer(false)
+      else if (event.key === 'ArrowRight') go(1)
+      else if (event.key === 'ArrowLeft') go(-1)
+    }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [viewer, go])
+
   const onKeyDown = (event) => {
     if (!multiple) return
     if (event.key === 'ArrowRight') {
@@ -122,6 +121,25 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
   }
 
   const current = images[index]
+
+  if (!count) {
+    return (
+      <div className="cd-gallery">
+        <div className="cd-stage cd-stage-empty">
+          <div className="cd-placeholder">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 13l2-5a2 2 0 011.8-1.2h10.4A2 2 0 0119 8l2 5" />
+              <path strokeLinecap="round" d="M3 13h18v4a1 1 0 01-1 1h-1.2a1.8 1.8 0 01-3.6 0H8.8a1.8 1.8 0 01-3.6 0H4a1 1 0 01-1-1v-4z" />
+              <circle cx="7.2" cy="16.2" r="1.1" />
+              <circle cx="16.8" cy="16.2" r="1.1" />
+            </svg>
+            <p>{alt}</p>
+            <span>{t('carDetails.galleryEmpty')}</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="cd-gallery">
@@ -166,24 +184,23 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         ) : null}
 
         {multiple ? (
-          <div className="cd-stage-bar">
-            <p className="cd-stage-count" aria-live="polite" aria-atomic="true">
-              {pad(index + 1)}
-              <span> / {pad(count)}</span>
+          <>
+            <button type="button" onClick={() => go(-1)} aria-label={t('carDetails.galleryPrev')} className="cd-side cd-side-prev booking-tap">
+              <Chevron back />
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label={t('carDetails.galleryNext')} className="cd-side cd-side-next booking-tap">
+              <Chevron />
+            </button>
+            <p className="cd-count" aria-live="polite" aria-atomic="true">
+              {index + 1}<span> / {count}</span>
             </p>
-            <div className="cd-stage-nav">
-              <button type="button" onClick={() => go(-1)} aria-label={t('carDetails.galleryPrev')} className="cd-round booking-tap">
-                <Chevron back />
-              </button>
-              <button type="button" onClick={() => go(1)} aria-label={t('carDetails.galleryNext')} className="cd-round booking-tap">
-                <Chevron />
-              </button>
-            </div>
-            <span className="cd-stage-progress" aria-hidden="true">
-              <span style={{ width: `${((index + 1) / count) * 100}%` }} />
-            </span>
-          </div>
+          </>
         ) : null}
+        <button type="button" className="cd-expand booking-tap" aria-label={t('carDetails.galleryExpand')} onClick={() => setViewer(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <path strokeLinecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
       </div>
 
       {multiple ? (
@@ -209,6 +226,28 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {viewer ? (
+        <div className="cd-viewer" role="dialog" aria-modal="true" aria-label={alt}>
+          <button type="button" className="cd-viewer-close booking-tap" onClick={() => setViewer(false)} aria-label={t('carDetails.galleryClose')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          {multiple ? (
+            <button type="button" className="cd-side cd-side-prev booking-tap" onClick={() => go(-1)} aria-label={t('carDetails.galleryPrev')}>
+              <Chevron back />
+            </button>
+          ) : null}
+          <img src={srcFor(current)} alt={alt} />
+          {multiple ? (
+            <button type="button" className="cd-side cd-side-next booking-tap" onClick={() => go(1)} aria-label={t('carDetails.galleryNext')}>
+              <Chevron />
+            </button>
+          ) : null}
+          {multiple ? <p className="cd-count">{index + 1}<span> / {count}</span></p> : null}
+        </div>
       ) : null}
     </div>
   )

@@ -51,10 +51,7 @@ await connectDB();
 
 const allowedOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",").map((o) => o.trim()).filter(Boolean)
-  : [ "https://hdncar.com",
-      "https://www.hdncar.com",
-      "http://localhost:5173",
-      "http://localhost:3000"];
+  : ["http://localhost:5173", "http://localhost:3000"];
 
 app.use(
   cors({
@@ -217,6 +214,27 @@ app.use((err, _req, res, _next) => {
     });
   }
   res.status(500).json({ success: false, message: "Internal server error" });
+});
+
+const isLockedPdfCleanup = (error) =>
+  error?.code === 'EBUSY'
+  && String(error?.path || error?.message || '').toLowerCase().includes('puppeteer');
+
+process.on('unhandledRejection', (reason) => {
+  if (isLockedPdfCleanup(reason)) {
+    console.warn('[pdf] ignored locked Chrome profile cleanup');
+    return;
+  }
+  console.error('[unhandledRejection]', reason?.message || reason);
+});
+
+process.on('uncaughtException', (error) => {
+  if (isLockedPdfCleanup(error)) {
+    console.warn('[pdf] ignored locked Chrome profile cleanup');
+    return;
+  }
+  console.error(error);
+  process.exit(1);
 });
 
 const PORT = process.env.PORT || 3000;

@@ -12,7 +12,7 @@ const WALK_IN = {
   reservationId: 'RES-WALKIN01',
   channel: 'walk_in',
   customerName: 'Walkin Locataire',
-  customerEmail: 'walkin+612345678@local.americonfort',
+  customerEmail: 'walkin+612345678@local.mostbenzcar',
   customerPhone: '+212612345678',
   nationality: 'Marocaine',
   dateOfBirth: '1990-04-12',
@@ -77,7 +77,7 @@ assert.equal(isSyntheticWalkInEmail(WALK_IN.customerEmail), true);
 
 const vars = buildTemplateVariables(WALK_IN, {
   contractNumber: WALK_IN.reservationId,
-  agency: { currency: 'MAD', name: 'HDN Car Test' },
+  agency: { currency: 'MAD', name: 'MOST BENZ CAR Test' },
   template: {},
 });
 

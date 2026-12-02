@@ -1,13 +1,12 @@
 /**
- * Google Analytics 4 helpers for the HDN Car SPA.
- * - Manual page_view (send_page_view: false) to avoid duplicates with React Router
- * - Business events only; never send PII, tokens, passwords, payments, or contract HTML
+ * Google Analytics 4 helpers.
+ * Loaded only when VITE_GA_MEASUREMENT_ID is set for this project.
+ * Business events only; never send PII, tokens, passwords, payments, or contract HTML.
  */
 
 export const GA_MEASUREMENT_ID =
-  (typeof window !== 'undefined' && window.__HDN_GA_ID__)
-  || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GA_MEASUREMENT_ID)
-  || 'G-M4SR5C4KGH'
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GA_MEASUREMENT_ID)
+  || ''
 
 const BLOCKED_PARAM_KEYS = new Set([
   'token',
@@ -199,15 +198,16 @@ const withSendTo = (payload = {}) => ({
 })
 
 export const trackPageView = (pathname, search = '') => {
-  if (!isBrowser() || !shouldTrackRoute(pathname)) return
+  if (!isBrowser() || !shouldTrackRoute(pathname) || !GA_MEASUREMENT_ID) return
   initGa4()
+  if (typeof window.gtag !== 'function') return
   const pagePath = sanitizePathForAnalytics(pathname, search)
   if (pagePath === lastPageKey) return
   lastPageKey = pagePath
 
   const payload = withSendTo({
     page_path: pagePath,
-    page_title: document.title || 'HDN Car',
+    page_title: document.title || 'MOST BENZ CAR',
     // Full browser URL (origin + path + safe query), not a reconstructed guess
     page_location: `${window.location.origin}${pagePath}`,
   })
@@ -217,9 +217,10 @@ export const trackPageView = (pathname, search = '') => {
 }
 
 export const trackEvent = (name, params = {}) => {
-  if (!isBrowser() || !name) return
+  if (!isBrowser() || !name || !GA_MEASUREMENT_ID) return
   if (!shouldTrackRoute(window.location.pathname)) return
   initGa4()
+  if (typeof window.gtag !== 'function') return
   const scrubbed = withSendTo(scrubEventParams(params))
   if (!dedupeEvent(name, scrubbed)) return
   if (isGaDebugMode()) scrubbed.debug_mode = true

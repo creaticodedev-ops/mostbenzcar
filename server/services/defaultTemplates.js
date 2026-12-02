@@ -122,7 +122,7 @@ export const DEFAULT_CONTRACT_FOOTER = `
 <p>Tél: {{agency_phone}} | Email: {{agency_email}} | ICE / IF / RC: {{agency_tax_id}}</p>
 `;
 
-/** Premium A4 invoice — HDN CAR corporate stationery. */
+/** Premium A4 invoice — MOST BENZ CAR corporate stationery. */
 export const DEFAULT_INVOICE_CUSTOM_CSS = `
   html, body {
     background: #ffffff !important;

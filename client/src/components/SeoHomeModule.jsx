@@ -6,6 +6,7 @@ import { SEO_CATEGORIES } from '../seo/data/categories'
 import { assets } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'
 import { booking } from './ui/bookingUi'
+import './home/homeSections.css'
 
 const CATEGORY_FALLBACKS = {
   suv: assets.banner_car_image,
@@ -151,39 +152,31 @@ const SeoHomeModule = () => {
   const categories = SEO_CATEGORIES
 
   return (
-    <section className="relative overflow-x-clip border-t border-borderColor/60 bg-gradient-to-b from-light via-sand/35 to-light">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,_rgba(143,31,31,0.06),_transparent_60%)]" aria-hidden />
-      <MoroccoMotif side="left" />
-      <MoroccoMotif side="right" />
-
-      <div className="page-shell page-pad relative py-14 sm:py-16 md:py-20">
+    <section className="mbc-guides page-shell page-pad">
+      <div>
         {/* Header */}
         <Motion.div
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.35 }}
-          className="mx-auto max-w-3xl text-center"
+          className="mbc-block-head is-center"
         >
-          <Motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-3">
-            <span className="hidden h-px w-10 bg-primary/30 sm:block" aria-hidden />
-            <span className={`${booking.eyebrow} inline-flex items-center gap-2`}>
-              <CarGlyph />
-              HDN Car — Guides & voyages
-            </span>
-            <span className="hidden h-px w-10 bg-primary/30 sm:block" aria-hidden />
-          </Motion.div>
+          <Motion.p variants={fadeUp} custom={0} className="mbc-kicker">
+            <span aria-hidden="true" />
+            MOST BENZ CAR
+          </Motion.p>
 
-          <Motion.h2 variants={fadeUp} custom={1} className="mt-4 font-display text-[1.85rem] font-medium leading-[1.15] text-ink sm:text-4xl md:text-[2.65rem]">
+          <Motion.h2 variants={fadeUp} custom={1}>
             Location de voiture au Maroc
           </Motion.h2>
-          <Motion.p variants={fadeUp} custom={2} className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">
-            Découvrez nos guides villes, aéroports actifs et catégories de véhicules — puis réservez en ligne en quelques clics avec HDN Car.
+          <Motion.p variants={fadeUp} custom={2} className="mbc-block-lead">
+            Découvrez nos guides villes, aéroports actifs et catégories de véhicules — puis réservez en ligne en quelques clics avec MOST BENZ CAR.
           </Motion.p>
 
           <Motion.div variants={fadeUp} custom={3} className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
               to="/location-voiture-maroc"
-              className={`${booking.btnPrimary} w-full sm:w-auto shadow-[0_14px_32px_-18px_rgba(143,31,31,0.65)]`}
+              className={`${booking.btnPrimary} w-full sm:w-auto`}
             >
               <BookIcon />
               Guide location voiture Maroc
@@ -196,14 +189,14 @@ const SeoHomeModule = () => {
         </Motion.div>
 
         {/* Cities + Categories */}
-        <div className="mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-2 lg:gap-6">
+        <div className="mbc-guide-grid">
           {/* Cities card */}
           <Motion.section
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5 }}
-            className="flex min-w-0 flex-col rounded-[1.5rem] border border-borderColor/70 bg-white p-4 shadow-[0_24px_60px_-42px_rgba(22,18,16,0.45)] sm:p-6"
+            className="mbc-guide-panel"
           >
             <header className="mb-4 flex items-start gap-3">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-[0_10px_24px_-14px_rgba(143,31,31,0.8)]">
@@ -284,7 +277,7 @@ const SeoHomeModule = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.06 }}
-            className="flex min-w-0 flex-col rounded-[1.5rem] border border-borderColor/70 bg-white p-4 shadow-[0_24px_60px_-42px_rgba(22,18,16,0.45)] sm:p-6"
+            className="mbc-guide-panel"
           >
             <header className="mb-4 flex items-start gap-3">
               <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-[0_10px_24px_-14px_rgba(143,31,31,0.8)]">
@@ -365,12 +358,12 @@ const SeoHomeModule = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="mx-auto mt-6 max-w-6xl rounded-[1.35rem] border border-borderColor/60 bg-white/80 px-4 py-5 shadow-[0_16px_40px_-36px_rgba(22,18,16,0.35)] backdrop-blur-sm sm:mt-8 sm:px-6 sm:py-6"
+          className="mt-8"
         >
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          <ul className="mbc-trust-row">
             {TRUST_ITEMS.map(({ title, body, Icon }) => (
               <li key={title} className="flex gap-3 min-w-0">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/8 text-primary ring-1 ring-primary/10">
+                <span className="mbc-why-icon">
                   <Icon />
                 </span>
                 <div className="min-w-0">

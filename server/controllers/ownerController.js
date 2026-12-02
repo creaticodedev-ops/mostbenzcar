@@ -23,7 +23,11 @@ import { bookingCrmKey, crmIdentityStage } from "../utils/customerIdentity.js";
 const uploadToImageKit = async (imageFile, folder, width = '1280') => {
   const imagekit = getImageKit();
   if (!imagekit) {
-    throw new Error('ImageKit is not configured');
+    const err = new Error(
+      'Image storage is not configured. Set IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT, or use the seeded development vehicles.',
+    );
+    err.status = 503;
+    throw err;
   }
   const fileBuffer = fs.readFileSync(imageFile.path);
   const response = await imagekit.upload({
