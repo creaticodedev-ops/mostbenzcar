@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { Link, useLocation, Navigate } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import { useI18n } from '../i18n/I18nContext'
@@ -6,6 +6,7 @@ import { useAppContext } from '../context/AppContext'
 import { serviceDisplayName } from '../../../shared/optionalServices'
 import { booking } from '../components/ui/bookingUi'
 import NoIndexHead from '../seo/NoIndexHead'
+import ContractPreview from '../components/reservation/ContractPreview'
 import './carDetails.css'
 
 const formatDisplay = (value) => {
@@ -94,6 +95,13 @@ const BookingConfirmation = () => {
     }
   }, [routeState])
 
+  const loadContract = useCallback(async () => {
+    const response = await fetch(`/api/bookings/contract-preview/${encodeURIComponent(state?.reservationId || '')}?token=${encodeURIComponent(state?.contractPreviewToken || '')}`)
+    const data = await response.json()
+    if (!response.ok || !data?.html) throw new Error(data?.message || 'preview')
+    return data.html
+  }, [state?.reservationId, state?.contractPreviewToken])
+
   if (!state?.reservationId) {
     return <Navigate to="/cars" replace />
   }
@@ -152,6 +160,21 @@ const BookingConfirmation = () => {
               ) : null}
             </dl>
             <p className="text-xs leading-relaxed text-muted">{t('confirmation.noOnlinePayment')}</p>
+
+            {state.contractPreviewToken && state.reservationId ? (
+              <ContractPreview
+                title={t('confirmation.contractTitle')}
+                reference={state.reservationId}
+                note={t('confirmation.contractDraftNote')}
+                load={loadContract}
+                awaitingLabel={t('confirmation.contractAwaiting')}
+                loadingLabel={t('confirmation.contractLoading')}
+                errorLabel={t('confirmation.contractError')}
+                retryLabel={t('confirmation.contractRetry')}
+                fullscreenLabel={t('confirmation.contractFullscreen')}
+                closeLabel={t('confirmation.contractClose')}
+              />
+            ) : null}
 
             {state.priceBreakdown ? (
               <BreakdownRows breakdown={state.priceBreakdown} currency={currency} t={t} language={language} />

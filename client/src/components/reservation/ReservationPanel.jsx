@@ -11,7 +11,7 @@ import { serviceDisplayName } from '../../../../shared/optionalServices'
 import { booking } from '../ui/bookingUi'
 
 const fieldInput =
-  'min-w-0 flex-1 border-0 bg-transparent py-2.5 text-[15px] leading-none text-ink placeholder:text-muted/55 focus:outline-none focus:ring-0'
+  'cd-input min-w-0 flex-1 border-0 bg-transparent py-2.5 text-base leading-none text-ink placeholder:text-muted/55 focus:outline-none focus:ring-0'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -184,7 +184,11 @@ export default function ReservationPanel({
 
   const paymentIssue = form.paymentPreference ? '' : t('carDetails.paymentRequired')
 
-  const nameInvalid = !String(form.fullName || '').trim()
+  const firstName = form.firstName || ''
+  const lastName = form.lastName || ''
+  const firstInvalid = !firstName.trim()
+  const lastInvalid = !lastName.trim()
+  const nameInvalid = firstInvalid || lastInvalid
   const phoneInvalid = !isPhoneValid(form.phone)
   const emailInvalid = !EMAIL_RE.test(String(form.email || '').trim())
   const contactIssue = nameInvalid
@@ -222,9 +226,24 @@ export default function ReservationPanel({
     setFurthest((prev) => Math.max(prev, next))
   }
 
+  const setNamePart = (key, value) => {
+    const nextFirst = key === 'firstName' ? value : firstName
+    const nextLast = key === 'lastName' ? value : lastName
+    setForm({
+      ...form,
+      firstName: nextFirst,
+      lastName: nextLast,
+      fullName: [nextFirst, nextLast].map((part) => part.trim()).filter(Boolean).join(' '),
+    })
+  }
+
   const goNext = () => {
     if (currentIssue) {
       setShowIssue(true)
+      if (step === 2) {
+        const fieldId = firstInvalid ? 'firstName' : lastInvalid ? 'lastName' : phoneInvalid ? 'phone' : 'email'
+        window.requestAnimationFrame(() => document.getElementById(fieldId)?.focus())
+      }
       return
     }
     if (step < lastStep) goTo(step + 1)
@@ -324,7 +343,7 @@ export default function ReservationPanel({
                     rulesLoading={rulesLoading}
                     dateError={dateError}
                   />
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4">
                     <div>
                       <Label>{t('carDetails.pickupLocation')}</Label>
                       <LocationSelect
@@ -396,57 +415,103 @@ export default function ReservationPanel({
 
               {step === 2 ? (
                 <>
-                  <div>
-                    <Label htmlFor="fullName" hint={t('carDetails.requiredMark')}>{t('carDetails.fullName')}</Label>
-                    <div className={shell(showFieldError && nameInvalid)}>
-                      <IconWrap>{Icons.user}</IconWrap>
-                      <input
-                        id="fullName"
-                        type="text"
-                        className={fieldInput}
-                        value={form.fullName}
-                        onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                        autoComplete="name"
-                        autoCapitalize="words"
-                        placeholder={t('carDetails.fullNamePlaceholder')}
-                        aria-invalid={showFieldError && nameInvalid}
-                      />
+                  <section className="cd-info" aria-labelledby="customer-info-title">
+                    <header className="cd-info-head">
+                      <span className="cd-info-icon" aria-hidden="true">{Icons.user}</span>
+                      <div>
+                        <h3 id="customer-info-title" className="cd-info-title">{t('carDetails.yourDetails')}</h3>
+                        <p className="cd-info-lead">{t('carDetails.detailsIntro')}</p>
+                      </div>
+                    </header>
+
+                    <div className="cd-info-grid">
+                      <div>
+                        <label className="cd-field-label" htmlFor="firstName">
+                          {t('carDetails.firstName')}<span className="cd-req" aria-hidden="true"> *</span>
+                        </label>
+                        <div className={shell(showFieldError && firstInvalid)}>
+                          <IconWrap>{Icons.user}</IconWrap>
+                          <input
+                            id="firstName"
+                            type="text"
+                            className={fieldInput}
+                            value={firstName}
+                            onChange={(e) => setNamePart('firstName', e.target.value)}
+                            autoComplete="given-name"
+                            autoCapitalize="words"
+                            enterKeyHint="next"
+                            required
+                            aria-required="true"
+                            aria-invalid={showFieldError && firstInvalid}
+                            placeholder={t('carDetails.firstNamePlaceholder')}
+                          />
+                        </div>
+                        {showFieldError && firstInvalid ? <p className="cd-field-error">{t('carDetails.nameRequired')}</p> : null}
+                      </div>
+                      <div>
+                        <label className="cd-field-label" htmlFor="lastName">
+                          {t('carDetails.lastName')}<span className="cd-req" aria-hidden="true"> *</span>
+                        </label>
+                        <div className={shell(showFieldError && lastInvalid)}>
+                          <IconWrap>{Icons.user}</IconWrap>
+                          <input
+                            id="lastName"
+                            type="text"
+                            className={fieldInput}
+                            value={lastName}
+                            onChange={(e) => setNamePart('lastName', e.target.value)}
+                            autoComplete="family-name"
+                            autoCapitalize="words"
+                            enterKeyHint="next"
+                            required
+                            aria-required="true"
+                            aria-invalid={showFieldError && lastInvalid}
+                            placeholder={t('carDetails.lastNamePlaceholder')}
+                          />
+                        </div>
+                        {showFieldError && lastInvalid ? <p className="cd-field-error">{t('carDetails.nameRequired')}</p> : null}
+                      </div>
                     </div>
-                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.nameHint')}</p>
-                  </div>
-                  <div>
-                    <Label htmlFor="phone" hint={t('carDetails.requiredMark')}>{t('carDetails.phone')}</Label>
-                    <div className={`${shell(showFieldError && phoneInvalid)} [&_.PhoneInputInput]:!h-full [&_.PhoneInputInput]:!border-0 [&_.PhoneInputInput]:!bg-transparent [&_.PhoneInputInput]:!px-0 [&_.PhoneInputInput]:!shadow-none [&_.PhoneInputInput]:!text-[15px] [&_.PhoneInputCountry]:!pl-0`}>
-                      <IconWrap>{Icons.phone}</IconWrap>
-                      <div className="min-w-0 flex-1">
+
+                    <div>
+                      <label className="cd-field-label" htmlFor="email">
+                        {t('carDetails.email')}<span className="cd-req" aria-hidden="true"> *</span>
+                      </label>
+                      <div className={shell(showFieldError && emailInvalid)}>
+                        <IconWrap>{Icons.mail}</IconWrap>
+                        <input
+                          id="email"
+                          type="email"
+                          inputMode="email"
+                          className={fieldInput}
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          autoComplete="email"
+                          enterKeyHint="next"
+                          required
+                          aria-required="true"
+                          placeholder={t('carDetails.emailPlaceholder')}
+                          aria-invalid={showFieldError && emailInvalid}
+                        />
+                      </div>
+                      {showFieldError && emailInvalid ? <p className="cd-field-error">{t('carDetails.emailRequired')}</p> : <p className="cd-field-hint">{t('carDetails.emailHint')}</p>}
+                    </div>
+
+                    <div>
+                      <label className="cd-field-label" htmlFor="phone">
+                        {t('carDetails.phone')}<span className="cd-req" aria-hidden="true"> *</span>
+                      </label>
+                      <div className={`${shell(showFieldError && phoneInvalid)} cd-phone`}>
                         <PhoneInput
                           id="phone"
                           value={form.phone}
-                          onChange={(phone) => setForm({ ...form, phone })}
-                          inputClassName="!h-full !py-0"
+                          onChange={(phone) => setForm({ ...form, phone: phone || '' })}
+                          inputClassName="cd-input !h-full !border-0 !bg-transparent !px-0 !shadow-none !text-base"
                         />
                       </div>
+                      {showFieldError && phoneInvalid ? <p className="cd-field-error">{t('carDetails.invalidPhone')}</p> : <p className="cd-field-hint">{t('carDetails.phoneHint')}</p>}
                     </div>
-                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.phoneHint')}</p>
-                  </div>
-                  <div>
-                    <Label htmlFor="email" hint={t('carDetails.requiredMark')}>{t('carDetails.email')}</Label>
-                    <div className={shell(showFieldError && emailInvalid)}>
-                      <IconWrap>{Icons.mail}</IconWrap>
-                      <input
-                        id="email"
-                        type="email"
-                        inputMode="email"
-                        className={fieldInput}
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        autoComplete="email"
-                        placeholder={t('carDetails.emailPlaceholder')}
-                        aria-invalid={showFieldError && emailInvalid}
-                      />
-                    </div>
-                    <p className="mt-1.5 text-[12px] text-muted">{t('carDetails.emailHint')}</p>
-                  </div>
+                  </section>
                   <div>
                     <Label htmlFor="promoCode" hint={t('carDetails.optionalField')}>{t('carDetails.promoCode')}</Label>
                     <div className={booking.fieldShell}>
@@ -569,17 +634,17 @@ export default function ReservationPanel({
                 </span>
               </div>
             ) : null}
-            <div className={step > 0 ? 'flex items-center gap-3' : ''}>
+            <div className="cd-actions">
               {step > 0 ? (
                 <button
                   type="button"
                   onClick={() => goTo(step - 1)}
-                  className={`${booking.btnSecondary} booking-tap shrink-0 !px-4 cursor-pointer`}
+                  className="cd-back"
                 >
-                  <svg className="h-4 w-4 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                   </svg>
-                  <span className="sr-only sm:not-sr-only">{t('carDetails.previous')}</span>
+                  <span>{t('carDetails.previous')}</span>
                 </button>
               ) : null}
 
@@ -587,7 +652,6 @@ export default function ReservationPanel({
                 <button
                   type="button"
                   onClick={goNext}
-                  aria-disabled={Boolean(currentIssue)}
                   className="cd-cta booking-tap"
                 >
                   {t('carDetails.continue')}
@@ -599,7 +663,7 @@ export default function ReservationPanel({
                 <button
                   type="submit"
                   disabled={submitting || !ready || Boolean(tripIssue || contactIssue || paymentIssue)}
-                  className="cd-cta booking-tap"
+                  className={`cd-cta booking-tap${submitting ? ' is-pending' : ''}`}
                 >
                   {submitting ? t('carDetails.submitting') : t('carDetails.submitRequest')}
                 </button>

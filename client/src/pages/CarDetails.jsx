@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { assets } from '../assets/assets'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Loader from '../components/Loader'
 import { useAppContext } from '../context/AppContext'
 import toast from 'react-hot-toast'
@@ -102,6 +101,12 @@ const CarDetails = () => {
   const { cars, axios, pickupDate, setPickupDate, returnDate, setReturnDate, pickupLocations, carsLoading } = useAppContext()
 
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnToCatalog = () => {
+    const target = location.state?.fromCatalog
+    if (typeof target === 'string' && target.startsWith('/cars')) navigate(target)
+    else navigate('/cars')
+  }
   const [car, setCar] = useState(null)
   const [notFound, setNotFound] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -109,6 +114,8 @@ const CarDetails = () => {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(null)
   const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
     fullName: '',
     email: '',
     phone: '',
@@ -129,7 +136,6 @@ const CarDetails = () => {
   const [rulesLoading, setRulesLoading] = useState(true)
 
   const currency = import.meta.env.VITE_CURRENCY || 'MAD '
-  const fallbackImage = assets.car_image1
   const minRentalDays = bookingRules
     ? Math.max(1, Number(bookingRules.minRentalDays) || 1)
     : null
@@ -659,6 +665,7 @@ const CarDetails = () => {
           selectedExtras: data.selectedExtras || data.priceBreakdown?.optionalServices || [],
           whatsappUrl: data.whatsappUrl || null,
           whatsappDial: data.whatsappDial || null,
+          contractPreviewToken: data.contractPreviewToken || '',
         }
         sessionStorage.setItem('lastReservation', JSON.stringify(confirmation))
         setSubmitted(confirmation)
@@ -755,18 +762,40 @@ const CarDetails = () => {
   useEffect(() => {
     const node = bookingRef.current
     if (!node || !('IntersectionObserver' in window)) return undefined
+    let formVisible = true
+    let scrolled = false
+    const update = () => setShowDock(scrolled && !formVisible)
     const io = new IntersectionObserver(([entry]) => {
-      setShowDock(!entry.isIntersecting)
-    })
+      formVisible = entry.isIntersecting
+      update()
+    }, { threshold: 0.2 })
     io.observe(node)
-    return () => io.disconnect()
+    const onScroll = () => {
+      scrolled = window.scrollY > 320
+      update()
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      io.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [car?._id])
+
+  useEffect(() => {
+    if (!car?._id || window.location.hash !== '#reserve') return undefined
+    const node = document.getElementById('reserve')
+    if (!node) return undefined
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    node.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    return undefined
   }, [car?._id])
 
   if (notFound) {
     return (
       <div className="page-pad page-shell mt-10 sm:mt-16 text-center pb-16">
         <h1 className="text-2xl font-semibold text-gray-800">{t('carDetails.notFound')}</h1>
-        <button type="button" onClick={() => navigate('/cars')} className="mt-4 text-primary cursor-pointer">{t('carDetails.back')}</button>
+        <button type="button" onClick={returnToCatalog} className="mt-4 text-primary cursor-pointer">{t('carDetails.back')}</button>
       </div>
     )
   }
@@ -847,7 +876,7 @@ const CarDetails = () => {
       />
 
       <nav className="cd-crumbs" aria-label={t('carDetails.back')}>
-        <button type="button" onClick={() => navigate('/cars')} className="cd-back booking-tap">
+        <button type="button" onClick={returnToCatalog} className="cd-back booking-tap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M19 12H5" />
             <path d="M11 18l-6-6 6-6" />
@@ -866,6 +895,7 @@ const CarDetails = () => {
             </p>
             <h1 className="cd-title">
               {car.brand ? <span>{car.brand}</span> : null}
+              {car.brand && (car.model || displayName) ? ' ' : null}
               <span>{car.model || displayName}</span>
             </h1>
             {publicCopy(car.description) ? <p className="cd-lead">{publicCopy(car.description)}</p> : null}
@@ -893,7 +923,6 @@ const CarDetails = () => {
         <section className="cd-media">
           <VehicleGallery
             car={car}
-            fallbackImage={fallbackImage}
             currency={currency}
             alt={displayName}
           />
@@ -911,7 +940,7 @@ const CarDetails = () => {
                     ? gear
                     : value
                 return (
-                <li key={key}>
+                <li key={key} className={key === 'specCities' ? 'is-wide' : undefined}>
                   <span className="cd-spec-icon">{icon}</span>
                   <span className="cd-spec-copy">
                     <span className="cd-spec-label">{t(`carDetails.${key}`)}</span>

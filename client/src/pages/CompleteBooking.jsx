@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import axios from 'axios'
 import { resolveApiBaseUrl } from '../utils/apiBase'
 import SignaturePad from '../components/SignaturePad'
+import ContractPreview from '../components/reservation/ContractPreview'
 import { useI18n } from '../i18n/I18nContext'
 import { useAppContext } from '../context/AppContext'
 import { getErrorMessage } from '../utils/apiError'
@@ -99,6 +100,12 @@ const CompleteBooking = () => {
     secondDriverLicenseExpiry: '',
     secondDriverPassportNumber: '',
   })
+
+  const loadContract = useCallback(async () => {
+    const { data } = await api.get(`/api/booking-completion/${token}/contract-preview`)
+    if (!data?.success || !data.html) throw new Error(data?.message || 'preview')
+    return data.html
+  }, [api, token])
   const [detailsSaved, setDetailsSaved] = useState(true)
   const [savingDetails, setSavingDetails] = useState(false)
   const docGen = useDocumentGeneration()
@@ -618,6 +625,17 @@ const CompleteBooking = () => {
                     : t('completion.signatureCustomerLabel')}
                   <span className="ml-2 font-normal text-muted">{booking?.customerName || ''}</span>
                 </p>
+                <ContractPreview
+                  title={t('completion.previewTitle')}
+                  reference={booking?.reservationId}
+                  note={t('completion.previewNote')}
+                  load={loadContract}
+                  loadingLabel={t('completion.previewLoading')}
+                  errorLabel={t('completion.previewError')}
+                  retryLabel={t('completion.previewRetry')}
+                  fullscreenLabel={t('completion.previewFullscreen')}
+                  closeLabel={t('completion.previewClose')}
+                />
                 <SignaturePad onChange={setSignature} disabled={signing || signDone} />
               </div>
 

@@ -483,7 +483,8 @@ export const tryFinalizeBookingCompletion = async (bookingId) => {
   // Align with admin ready_for_pickup gate: require payment when online payment is enabled.
   const { getPaymentMode } = await import('./paymentService.js');
   const paymentMode = getPaymentMode();
-  if (paymentMode !== 'disabled' && !flags.paymentComplete) {
+  const onlinePayment = paymentMode === 'stripe' || paymentMode === 'demo';
+  if (onlinePayment && !flags.paymentComplete) {
     return { finalized: false, booking, flags, awaitingPayment: true };
   }
 

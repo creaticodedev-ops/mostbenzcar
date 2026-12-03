@@ -41,7 +41,7 @@ const LanguageSwitcher = ({ className = '', variant = 'default' }) => {
         </button>
         {open ? (
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+            <div className="mbc-lang-scrim" onClick={() => setOpen(false)} />
             <div className="mbc-lang-menu" role="listbox" aria-label={t('nav.language')}>
               {languages.map((code) => (
                 <button

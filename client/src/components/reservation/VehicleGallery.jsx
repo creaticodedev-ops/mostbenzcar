@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '../../i18n/I18nContext'
 import PromotionBadge from '../PromotionBadge'
 import { vehiclePhotos } from '../../utils/publicCopy'
@@ -13,7 +14,7 @@ const Chevron = ({ back = false }) => (
  * Vehicle photo stage: crossfading frames, counter, arrows, filmstrip, swipe and
  * arrow-key navigation. Falls back to a single frame when the car has one photo.
  */
-export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
+export default function VehicleGallery({ car, currency, alt }) {
   const { t } = useI18n()
   const images = useMemo(() => vehiclePhotos(car), [car])
   const [index, setIndex] = useState(0)
@@ -24,8 +25,16 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
   const swipeStart = useRef(null)
   const stripRef = useRef(null)
 
-  const count = images.length
+  const available = useMemo(
+    () => images.filter((url) => !failed.has(url)),
+    [images, failed],
+  )
+  const count = available.length
   const multiple = count > 1
+
+  useEffect(() => {
+    if (index >= count && count > 0) setIndex(0)
+  }, [count, index])
 
   useEffect(() => {
     setIndex(0)
@@ -52,11 +61,6 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     [count, index, show],
   )
 
-  const srcFor = useCallback(
-    (url) => (failed.has(url) ? fallbackImage : url),
-    [failed, fallbackImage],
-  )
-
   const markFailed = useCallback((url) => {
     setFailed((p) => (p.has(url) ? p : new Set(p).add(url)))
   }, [])
@@ -66,9 +70,9 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     if (!multiple) return
     for (const offset of [1, -1]) {
       const img = new Image()
-      img.src = srcFor(images[(index + offset + count) % count])
+      img.src = available[(index + offset + count) % count]
     }
-  }, [images, index, count, multiple, srcFor])
+  }, [available, index, count, multiple])
 
   useEffect(() => {
     const strip = stripRef.current
@@ -120,7 +124,8 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
     go(dx < 0 ? 1 : -1)
   }
 
-  const current = images[index]
+  const safeIndex = count ? Math.min(index, count - 1) : 0
+  const current = available[safeIndex]
 
   if (!count) {
     return (
@@ -157,7 +162,7 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         {prev != null && prev !== index ? (
           <img
             key={`prev-${prev}`}
-            src={srcFor(images[prev])}
+            src={available[prev] || ''}
             alt=""
             aria-hidden="true"
             className="cd-stage-img is-under"
@@ -166,12 +171,10 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         ) : null}
         <img
           key={`${current}-${index}`}
-          src={srcFor(current)}
+          src={current}
           onError={() => markFailed(current)}
-          alt={multiple ? `${alt} — ${index + 1}/${count}` : alt}
-          width={1280}
-          height={800}
-          fetchPriority={index === 0 ? 'high' : 'auto'}
+          alt={multiple ? `${alt} — ${safeIndex + 1}/${count}` : alt}
+          fetchPriority={safeIndex === 0 ? 'high' : 'auto'}
           loading={index === 0 ? 'eager' : 'lazy'}
           decoding="async"
           draggable={false}
@@ -192,7 +195,7 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
               <Chevron />
             </button>
             <p className="cd-count" aria-live="polite" aria-atomic="true">
-              {index + 1}<span> / {count}</span>
+              {safeIndex + 1}<span> / {count}</span>
             </p>
           </>
         ) : null}
@@ -205,17 +208,17 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
 
       {multiple ? (
         <ul ref={stripRef} className="cd-strip">
-          {images.map((url, i) => (
+          {available.map((url, i) => (
             <li key={`${url}-${i}`}>
               <button
                 type="button"
                 onClick={() => show(i, i > index ? 1 : -1)}
                 aria-label={t('carDetails.galleryGoTo', { index: i + 1 })}
-                aria-current={i === index ? 'true' : undefined}
-                className={`cd-thumb booking-tap${i === index ? ' is-active' : ''}`}
+                aria-current={i === safeIndex ? 'true' : undefined}
+                className={`cd-thumb booking-tap${i === safeIndex ? ' is-active' : ''}`}
               >
                 <img
-                  src={srcFor(url)}
+                  src={url}
                   onError={() => markFailed(url)}
                   alt=""
                   loading="lazy"
@@ -228,7 +231,7 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
         </ul>
       ) : null}
 
-      {viewer ? (
+      {viewer ? createPortal(
         <div className="cd-viewer" role="dialog" aria-modal="true" aria-label={alt}>
           <button type="button" className="cd-viewer-close booking-tap" onClick={() => setViewer(false)} aria-label={t('carDetails.galleryClose')}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -240,14 +243,15 @@ export default function VehicleGallery({ car, fallbackImage, currency, alt }) {
               <Chevron back />
             </button>
           ) : null}
-          <img src={srcFor(current)} alt={alt} />
+          <img src={current} alt={alt} />
           {multiple ? (
             <button type="button" className="cd-side cd-side-next booking-tap" onClick={() => go(1)} aria-label={t('carDetails.galleryNext')}>
               <Chevron />
             </button>
           ) : null}
-          {multiple ? <p className="cd-count">{index + 1}<span> / {count}</span></p> : null}
-        </div>
+          {multiple ? <p className="cd-count">{safeIndex + 1}<span> / {count}</span></p> : null}
+        </div>,
+        document.body,
       ) : null}
     </div>
   )

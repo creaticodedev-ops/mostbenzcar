@@ -39,6 +39,7 @@ export const AppProvider = ({ children })=>{
 
     const [cars, setCars] = useState([])
     const [carsLoading, setCarsLoading] = useState(true)
+    const [carsError, setCarsError] = useState(false)
     const [pickupLocations, setPickupLocations] = useState([])
     const [locationsStatus, setLocationsStatus] = useState('loading')
 
@@ -94,11 +95,13 @@ export const AppProvider = ({ children })=>{
 
     const fetchCars = useCallback(async () =>{
         setCarsLoading(true)
+        setCarsError(false)
         try {
             const {data} = await axios.get('/api/user/cars')
-            data.success ? setCars(data.cars) : toast.error(data.message)
-        } catch (error) {
-            toast.error(getErrorMessage(error, 'Failed to load cars'))
+            if (data.success) setCars(data.cars)
+            else setCarsError(true)
+        } catch {
+            setCarsError(true)
         } finally {
             setCarsLoading(false)
         }
@@ -173,12 +176,12 @@ export const AppProvider = ({ children })=>{
 
     const value = useMemo(() => ({
         navigate, currency, axios, user, setUser,
-        token, setToken, isOwner, setIsOwner, authReady, fetchUser, showLogin, setShowLogin, logout, fetchCars, cars, setCars, carsLoading,
+        token, setToken, isOwner, setIsOwner, authReady, fetchUser, showLogin, setShowLogin, logout, fetchCars, cars, setCars, carsLoading, carsError,
         pickupDate, setPickupDate, returnDate, setReturnDate,
         pickupLocations, locationsStatus, fetchPickupLocations,
         license, setLicense, licenseLocked, applyLicense, hasPermission,
     }), [
-      navigate, currency, user, token, isOwner, authReady, fetchUser, showLogin, logout, fetchCars, cars, carsLoading,
+      navigate, currency, user, token, isOwner, authReady, fetchUser, showLogin, logout, fetchCars, cars, carsLoading, carsError,
       pickupDate, returnDate, pickupLocations, locationsStatus, fetchPickupLocations, license, licenseLocked, applyLicense, hasPermission,
     ])
 

@@ -283,6 +283,8 @@ const bookingSchema = new mongoose.Schema({
     paymentCompletedAt: { type: Date, default: null },
     stripeSessionId: { type: String, default: "" },
     contractPdfUrl: { type: String, default: "" },
+    /** SHA-256 of the one-time token that lets this customer preview the draft contract. */
+    contractPreviewTokenHash: { type: String, default: "" },
     invoicePdfUrl: { type: String, default: "" },
     documentsComplete: { type: Boolean, default: false },
     paymentComplete: { type: Boolean, default: false },

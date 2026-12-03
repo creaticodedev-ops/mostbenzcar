@@ -125,7 +125,7 @@ const App = () => {
       <div
         id="main-content"
         tabIndex={-1}
-        className={needsNavOffset ? 'pt-[calc(4.05rem+env(safe-area-inset-top))] sm:pt-[calc(4.55rem+env(safe-area-inset-top))]' : ''}
+        className={needsNavOffset ? 'pt-[calc(4.35rem+env(safe-area-inset-top))] sm:pt-[calc(4.85rem+env(safe-area-inset-top))]' : ''}
       >
         <Suspense fallback={<RouteFallback />}>
           <Routes>

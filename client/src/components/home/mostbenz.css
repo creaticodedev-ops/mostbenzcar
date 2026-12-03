@@ -132,6 +132,7 @@
   display: none;
   width: 2.75rem;
   height: 2.75rem;
+  min-width: 2.75rem;
   border: 0;
   border-radius: 0.7rem;
   background: transparent;
@@ -139,6 +140,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: none;
 }
 
 .mbc-burger,
@@ -167,8 +169,193 @@
 .mbc-nav-toggle.is-open .mbc-burger::before { top: 0; transform: rotate(45deg); }
 .mbc-nav-toggle.is-open .mbc-burger::after { top: 0; transform: rotate(-45deg); }
 
-.mbc-drawer {
+.mbc-lang-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  background: transparent;
+}
+
+.mbc-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
   display: none;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: #fff;
+  background: #07090c;
+  padding:
+    calc(0.45rem + env(safe-area-inset-top))
+    max(1.1rem, env(safe-area-inset-right))
+    calc(1.35rem + env(safe-area-inset-bottom))
+    max(1.1rem, env(safe-area-inset-left));
+}
+
+.mbc-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.mbc-menu-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mbc-menu-bg img {
+  position: absolute;
+  right: -12%;
+  bottom: -4%;
+  width: min(108%, 34rem);
+  height: 52%;
+  object-fit: cover;
+  object-position: 72% 42%;
+}
+
+.mbc-menu-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 38% at 12% 86%, rgba(230, 2, 22, 0.38), transparent 68%),
+    linear-gradient(180deg, rgba(7, 9, 12, 0.15) 0%, rgba(7, 9, 12, 0.55) 46%, rgba(7, 9, 12, 0.94) 100%),
+    linear-gradient(90deg, rgba(7, 9, 12, 0.78) 0%, rgba(7, 9, 12, 0.28) 48%, rgba(7, 9, 12, 0.08) 100%);
+}
+
+.mbc-menu-bar,
+.mbc-menu-nav,
+.mbc-menu-contact,
+.mbc-menu-tagline {
+  position: relative;
+  z-index: 1;
+}
+
+.mbc-menu-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4.15rem;
+}
+
+.mbc-menu-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mbc-menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.35rem;
+}
+
+.mbc-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 3.35rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: transparent;
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mbc-menu-link.is-active {
+  background: #b00016;
+}
+
+.mbc-menu-ico {
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 1.45rem;
+  place-items: center;
+  color: #fff;
+}
+
+.mbc-menu-link.is-active .mbc-menu-ico {
+  color: #d4af65;
+}
+
+.mbc-menu-ico svg,
+.mbc-menu-contact svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.mbc-menu-chevron {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-left: auto;
+  opacity: 0.72;
+  flex: 0 0 auto;
+}
+
+.mbc-menu-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.75rem;
+}
+
+.mbc-menu-contact p {
+  margin: 0 0 0.2rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mbc-menu-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mbc-menu-tagline {
+  max-width: 15rem;
+  margin: auto 0 0.4rem;
+  padding-top: 2rem;
+  font-size: clamp(1.35rem, 5.4vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.mbc-menu-tagline span {
+  color: #d4af65;
+}
+
+.mbc-menu .mbc-lang-btn {
+  z-index: 91;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.mbc-menu .mbc-lang-menu {
+  z-index: 93;
 }
 
 .mbc-hero {
@@ -701,9 +888,14 @@
 .mbc-tab:focus-visible,
 .mbc-field:focus-visible,
 .mbc-search-btn:focus-visible,
-.mbc-lang-btn:focus-visible,
-.mbc-nav-toggle:focus-visible {
+.mbc-lang-btn:focus-visible {
   outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.mbc-nav-toggle:focus-visible,
+.mbc-menu-link:focus-visible {
+  outline: 2px solid #d4af65;
   outline-offset: 3px;
 }
 
@@ -759,18 +951,32 @@
 
   .mbc-nav-book {
     display: inline-flex;
-    min-height: 2.45rem;
-    padding: 0 0.75rem;
-    font-size: 0.82rem;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+
+  .mbc-nav-book span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
   .mbc-nav-toggle {
     display: inline-flex;
   }
 
+  .mbc-menu {
+    display: flex;
+  }
+
   .mbc-nav-bar,
   .mbc-nav-end {
-    gap: 0.55rem;
+    gap: 0.35rem;
   }
 
   .mbc-nav-bar {
@@ -778,35 +984,13 @@
   }
 
   .mbc-logo img {
-    height: 2.85rem;
+    height: 2.55rem;
+    max-width: min(11.5rem, 46vw);
   }
 
-  .mbc-drawer {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.4rem 0 1rem;
-  }
-
-  .mbc-drawer a,
-  .mbc-drawer button.mbc-drawer-link {
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
-    padding: 0.35rem 0;
-    border: 0;
-    background: transparent;
-    color: #fff;
-    font-size: 1.35rem;
-    font-weight: 700;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .mbc-drawer .mbc-book {
-    margin-top: 0.6rem;
-    width: 100%;
+  .mbc-lang-btn {
+    min-height: 2.75rem;
+    padding-inline: 0.2rem;
   }
 
   .mbc-trust {
@@ -832,17 +1016,15 @@
   }
 }
 
-@media (max-width: 420px) {
-  .mbc-nav-book span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+@media (max-width: 360px) {
+  .mbc-logo img {
+    height: 2.2rem;
+    max-width: 9.5rem;
   }
 
-  .mbc-logo img {
-    height: 2.35rem;
+  .mbc-menu-link {
+    font-size: 1rem;
+    padding-inline: 0.65rem;
   }
 }
 
@@ -854,6 +1036,22 @@
   .mbc-car {
     animation: mbc-rise 0.85s ease 0.08s both;
   }
+
+  .mbc-menu.is-open {
+    animation: mbc-menu-in 0.28s ease both;
+  }
+
+  .mbc-menu.is-closing {
+    animation: mbc-menu-out 0.22s ease both;
+  }
+
+  .mbc-menu.is-open .mbc-menu-link {
+    animation: mbc-rise 0.32s ease both;
+  }
+
+  .mbc-menu.is-open .mbc-menu-link:nth-child(2) { animation-delay: 0.04s; }
+  .mbc-menu.is-open .mbc-menu-link:nth-child(3) { animation-delay: 0.08s; }
+  .mbc-menu.is-open .mbc-menu-link:nth-child(4) { animation-delay: 0.12s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -863,7 +1061,12 @@
   .mbc-search-btn,
   .mbc-nav-link,
   .mbc-tab,
-  .mbc-field {
+  .mbc-field,
+  .mbc-menu,
+  .mbc-menu-link,
+  .mbc-burger,
+  .mbc-burger::before,
+  .mbc-burger::after {
     animation: none;
     transition: none;
   }
@@ -878,4 +1081,14 @@
     opacity: 1;
     transform: none;
   }
+}
+
+@keyframes mbc-menu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mbc-menu-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }

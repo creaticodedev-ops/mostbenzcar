@@ -1,4 +1,6 @@
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import { getImageKit } from "../configs/imageKit.js";
 import Booking from "../models/Booking.js";
@@ -6,6 +8,7 @@ import Car from "../models/Car.js";
 import MaintenanceRecord from "../models/MaintenanceRecord.js";
 import User from "../models/User.js";
 import { cleanupUploadedFile } from "../middleware/multer.js";
+import { moveUploadedFile } from "../utils/fileMove.js";
 import { escapeRegex, calcRentalDays, presentBooking } from "../utils/helpers.js";
 import {
   generateFleetId,
@@ -20,30 +23,54 @@ import {
 } from "../utils/carLocations.js";
 import { bookingCrmKey, crmIdentityStage } from "../utils/customerIdentity.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+
+const publicUploadUrl = (folder, fileName) => {
+  const base = (process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, '');
+  return `${base}/uploads/${folder}/${fileName}`;
+};
+
+/** Keep a public copy under /uploads when ImageKit is not configured. */
+const storeLocalImage = (imageFile, folder) => {
+  const safeFolder = String(folder || 'images').replace(/[^a-z0-9_-]/gi, '') || 'images';
+  const ext = path.extname(imageFile.originalname || '').toLowerCase();
+  const safeExt = LOCAL_IMAGE_EXTS.has(ext) ? ext : '.jpg';
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}${safeExt}`;
+  const dest = path.join(__dirname, '..', 'uploads', safeFolder, fileName);
+  moveUploadedFile(imageFile.path, dest);
+  return publicUploadUrl(safeFolder, fileName);
+};
+
 const uploadToImageKit = async (imageFile, folder, width = '1280') => {
   const imagekit = getImageKit();
-  if (!imagekit) {
-    const err = new Error(
-      'Image storage is not configured. Set IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT, or use the seeded development vehicles.',
-    );
-    err.status = 503;
-    throw err;
+  if (imagekit) {
+    try {
+      const fileBuffer = fs.readFileSync(imageFile.path);
+      const response = await imagekit.upload({
+        file: fileBuffer,
+        fileName: imageFile.originalname,
+        folder,
+      });
+      return imagekit.url({
+        path: response.filePath,
+        transformation: [
+          { width },
+          { quality: 'auto' },
+          { format: 'webp' },
+        ],
+      });
+    } catch (error) {
+      console.error('ImageKit upload failed, storing the file locally:', error.message);
+    }
   }
-  const fileBuffer = fs.readFileSync(imageFile.path);
-  const response = await imagekit.upload({
-    file: fileBuffer,
-    fileName: imageFile.originalname,
-    folder,
-  });
+  return storeLocalImage(imageFile, folder);
+};
 
-  return imagekit.url({
-    path: response.filePath,
-    transformation: [
-      { width },
-      { quality: 'auto' },
-      { format: 'webp' },
-    ],
-  });
+const applyPrimaryImage = (car, imageUrl) => {
+  car.image = imageUrl;
+  const rest = Array.isArray(car.images) ? car.images.filter((url) => url && url !== imageUrl) : [];
+  car.images = [imageUrl, ...rest];
 };
 
 const assertOwnerCar = async (carId, ownerId) => {
@@ -159,6 +186,7 @@ export const addCar = async (req, res) => {
       category: normalizeCategory(car.category),
       owner: _id,
       image,
+      images: [image],
       isAvaliable: true,
       fleetId,
       vin,
@@ -616,7 +644,7 @@ export const updateCar = async (req, res) => {
     }
 
     if (imageFile) {
-      car.image = await uploadToImageKit(imageFile, '/cars');
+      applyPrimaryImage(car, await uploadToImageKit(imageFile, '/cars'));
       cleanupUploadedFile(imageFile);
       imageFile = null;
     }
@@ -849,10 +877,13 @@ export const updateUserImage = async (req, res) => {
     imageFile = null;
 
     await User.findByIdAndUpdate(_id, { image });
-    res.json({ success: true, message: 'Profile image updated' });
+    res.json({ success: true, message: 'Profile image updated', image });
   } catch (error) {
     console.error(error.message);
-    res.status(500).json({ success: false, message: 'Failed to update profile image' });
+    res.status(error.status || 500).json({
+      success: false,
+      message: error.status ? error.message : 'Failed to update profile image',
+    });
   } finally {
     cleanupUploadedFile(imageFile);
   }

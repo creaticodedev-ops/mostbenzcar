@@ -61,12 +61,51 @@ const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const sendShareHtml = (res, status, message) => {
+const SHARE_COPY = {
+  en: {
+    awaiting_signature: "This contract is not signed yet. Review it and add your signature before downloading the PDF.",
+    awaiting_documents: "Your signature is saved. The signed PDF is created after the required identity documents are on file.",
+    awaiting_payment: "Your signature is saved. The signed PDF is created after the online payment is confirmed.",
+    unavailable: "The signed contract PDF is not ready yet. Please try again in a moment.",
+    failed: "The contract PDF could not be created. Please try again.",
+    invalid: "This contract link is invalid or has expired.",
+    missing: "This reservation could not be found.",
+  },
+  fr: {
+    awaiting_signature: "Ce contrat n’est pas encore signé. Relisez-le et signez-le avant de télécharger le PDF.",
+    awaiting_documents: "Votre signature est enregistrée. Le PDF signé est créé une fois les pièces d’identité requises ajoutées.",
+    awaiting_payment: "Votre signature est enregistrée. Le PDF signé est créé une fois le paiement en ligne confirmé.",
+    unavailable: "Le PDF du contrat signé n’est pas encore prêt. Réessayez dans un instant.",
+    failed: "Le PDF du contrat n’a pas pu être créé. Veuillez réessayer.",
+    invalid: "Ce lien de contrat est invalide ou a expiré.",
+    missing: "Cette réservation est introuvable.",
+  },
+  es: {
+    awaiting_signature: "Este contrato aún no está firmado. Revíselo y fírmelo antes de descargar el PDF.",
+    awaiting_documents: "Su firma está guardada. El PDF firmado se crea cuando los documentos de identidad requeridos están registrados.",
+    awaiting_payment: "Su firma está guardada. El PDF firmado se crea cuando el pago en línea queda confirmado.",
+    unavailable: "El PDF del contrato firmado todavía no está listo. Inténtelo de nuevo en un momento.",
+    failed: "No se pudo crear el PDF del contrato. Inténtelo de nuevo.",
+    invalid: "Este enlace del contrato no es válido o ha caducado.",
+    missing: "No se ha encontrado esta reserva.",
+  },
+};
+
+const shareLanguage = (req) => {
+  const query = String(req?.query?.lang || "").slice(0, 2).toLowerCase();
+  if (SHARE_COPY[query]) return query;
+  const header = String(req?.headers?.["accept-language"] || "").toLowerCase();
+  if (header.startsWith("fr")) return "fr";
+  if (header.startsWith("es")) return "es";
+  return "en";
+};
+
+const sendShareHtml = (res, status, message, lang = "en") => {
   res.status(status);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
   res.send(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOST BENZ CAR</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:36rem;line-height:1.5;color:#1a1a1a"><p>${escapeHtml(message)}</p></body></html>`,
+    `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOST BENZ CAR</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f4f1;font-family:Georgia,serif;color:#12151a"><main style="max-width:34rem;margin:1.5rem;padding:1.75rem 1.5rem;background:#fff;border:1px solid rgba(18,21,26,.08);border-radius:1rem"><p style="margin:0 0 .4rem;font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#a80014">MOST BENZ CAR</p><h1 style="margin:0 0 .75rem;font-size:1.45rem;font-weight:600">Contract</h1><p style="margin:0;font-family:system-ui,sans-serif;line-height:1.55;color:#3a4250">${escapeHtml(message)}</p></main></body></html>`,
   );
 };
 
@@ -166,9 +205,14 @@ const publicBookingView = (booking) => {
       paymentType: c.paymentType || "",
       amountPaid: c.amountPaid || 0,
       amountDue: c.amountDue || 0,
+      contractStatus: flags.signatureComplete
+        ? (c.contractPdfUrl ? "ready" : "pending_pdf")
+        : "awaiting_signature",
       contractPdfUrl: flags.signatureComplete && booking._id
         ? buildSignedContractShareUrl(booking._id)
-        : signIfLocalUpload(c.contractPdfUrl || ""),
+        : (String(c.contractPdfUrl || "").includes("/signed-contract/")
+          ? ""
+          : signIfLocalUpload(c.contractPdfUrl || "")),
       invoicePdfUrl: signIfLocalUpload(c.invoicePdfUrl || ""),
       completedAt: c.completedAt || null,
       documentsComplete: flags.documentsComplete,
@@ -700,55 +744,68 @@ export const shareSignedContract = async (req, res) => {
   }
 };
 
-/** Public: stream (and regenerate if needed) a signed contract PDF. */
+/** Public: stream a signed contract PDF, generating it once when the signature is already stored. */
 export const streamSignedContractPdf = async (req, res) => {
+  const lang = shareLanguage(req);
+  const copy = SHARE_COPY[lang];
   try {
     const bookingId = String(req.params.bookingId || "").replace(/\.pdf$/i, "");
     if (!MONGO_ID_RE.test(bookingId) || !verifySignedContractShare(bookingId, req.query.exp, req.query.sig)) {
-      return sendShareHtml(
-        res,
-        403,
-        "This signed contract link is invalid or has expired. Please contact MOST BENZ CAR.",
-      );
+      return sendShareHtml(res, 403, copy.invalid, lang);
     }
 
-    const booking = await Booking.findById(bookingId).select("owner completion").lean();
+    const booking = await Booking.findById(bookingId).select("owner completion status").lean();
     if (!booking) {
-      return sendShareHtml(
-        res,
-        404,
-        "This signed contract link is no longer available. Please contact MOST BENZ CAR.",
-      );
+      return sendShareHtml(res, 404, copy.missing, lang);
     }
 
     const signed = Boolean(booking.completion?.signatureComplete)
       || booking.completion?.requestStatus === "signed";
     if (!signed) {
-      return sendShareHtml(
-        res,
-        404,
-        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
-      );
+      return sendShareHtml(res, 409, copy.awaiting_signature, lang);
     }
 
-    const contract = await Contract.findOne({ owner: booking.owner, booking: booking._id })
+    let contract = await Contract.findOne({ owner: booking.owner, booking: booking._id })
       .sort({ updatedAt: -1 })
       .lean();
+
     if (!contract) {
-      return sendShareHtml(
-        res,
-        404,
-        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
-      );
+      const finalized = await tryFinalizeBookingCompletion(bookingId);
+      if (finalized && !finalized.finalized) {
+        const docsRequired = finalized.booking
+          ? resolveCompletionMode(finalized.booking) === "full"
+          : true;
+        const docsOk = Boolean(finalized.flags?.documentsComplete);
+        if (docsRequired && !docsOk) {
+          return sendShareHtml(res, 409, copy.awaiting_documents, lang);
+        }
+        if (finalized.awaitingPayment) {
+          return sendShareHtml(res, 409, copy.awaiting_payment, lang);
+        }
+      }
+      contract = await Contract.findOne({ owner: booking.owner, booking: booking._id })
+        .sort({ updatedAt: -1 })
+        .lean();
+    }
+
+    if (!contract) {
+      const fresh = await Booking.findById(bookingId).select("completion reservationId").lean();
+      const { resolveExistingPdfPath } = await import("../utils/ensureDocumentPdf.js");
+      const stored = resolveExistingPdfPath("", fresh?.completion?.contractPdfUrl);
+      if (stored) {
+        const safeName = String(fresh?.reservationId || "contract").replace(/[^\w.-]+/g, "_");
+        allowPdfFraming(res);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `inline; filename="${safeName}-signed.pdf"`);
+        res.setHeader("Cache-Control", "private, no-store");
+        return res.sendFile(stored);
+      }
+      return sendShareHtml(res, 409, copy.unavailable, lang);
     }
 
     const owner = await User.findById(booking.owner);
     if (!owner) {
-      return sendShareHtml(
-        res,
-        404,
-        "The signed contract is not available yet. Please contact MOST BENZ CAR.",
-      );
+      return sendShareHtml(res, 404, copy.missing, lang);
     }
 
     const { ensureSignedContractPdfFile } = await import("../utils/ensureDocumentPdf.js");
@@ -767,11 +824,7 @@ export const streamSignedContractPdf = async (req, res) => {
     return res.sendFile(filePath);
   } catch (error) {
     console.error("[streamSignedContractPdf]", error.message);
-    return sendShareHtml(
-      res,
-      500,
-      "The signed contract is temporarily unavailable. Please contact MOST BENZ CAR.",
-    );
+    return sendShareHtml(res, 500, copy.failed, lang);
   }
 };
 

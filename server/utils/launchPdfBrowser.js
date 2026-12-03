@@ -66,6 +66,23 @@ export const resolveChromeExecutablePath = () => {
 
   if (existsFile(envPath)) return envPath;
 
+  const systemBins = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    path.join(process.env.PROGRAMFILES || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/snap/bin/chromium',
+  ];
+  for (const bin of systemBins) {
+    if (existsFile(bin)) return bin;
+  }
+
   const configuredCaches = [
     process.env.PUPPETEER_CACHE_DIR,
     path.join(SERVER_ROOT, '.cache', 'puppeteer'),
@@ -77,20 +94,6 @@ export const resolveChromeExecutablePath = () => {
   for (const cacheDir of configuredCaches) {
     const found = findChromeInCacheDir(cacheDir);
     if (found) return found;
-  }
-
-  const systemBins = [
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium-browser',
-    '/usr/bin/chromium',
-    '/snap/bin/chromium',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-  ];
-  for (const bin of systemBins) {
-    if (existsFile(bin)) return bin;
   }
 
   return undefined;

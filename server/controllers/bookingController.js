@@ -36,7 +36,9 @@ import {
   getBookingSettings,
   computeCancellationFee,
 } from "../services/bookingSettingsService.js";
-import { initiateBookingCompletion, generateCompletionLink } from "../services/bookingCompletionService.js";
+import { initiateBookingCompletion, generateCompletionLink, renderContractPreviewHtml } from "../services/bookingCompletionService.js";
+import { hashToken } from "../services/completionToken.js";
+import crypto from "crypto";
 import { addBookingPayment, setCollectedAmount } from "../services/bookingPaymentLedger.js";
 import { presentAndPersistBookings, presentBookings } from "../services/bookingRentalPresenter.js";
 import {
@@ -655,6 +657,12 @@ export const createBooking = async (req, res) => {
       console.error('Post-booking side effects failed:', sideEffectError.message);
     }
 
+    const contractPreviewToken = crypto.randomBytes(24).toString("hex");
+    const contractPreviewTokenHash = hashToken(contractPreviewToken);
+    booking.completion = booking.completion || {};
+    booking.completion.contractPreviewTokenHash = contractPreviewTokenHash;
+    await booking.save();
+
     let whatsappUrl = null;
     let whatsappDial = null;
     if (isWhatsApp) {
@@ -697,6 +705,7 @@ export const createBooking = async (req, res) => {
       selectedExtras: quote.selectedExtras || [],
       ...(whatsappUrl ? { whatsappUrl } : {}),
       ...(whatsappDial ? { whatsappDial } : {}),
+      contractPreviewToken,
     });
   } catch (error) {
     console.error(error.message);
@@ -704,6 +713,47 @@ export const createBooking = async (req, res) => {
       return res.status(409).json({ success: false, message: 'Reservation conflict, please try again' });
     }
     res.status(500).json({ success: false, message: 'Failed to create reservation' });
+  }
+};
+
+/**
+ * Draft contract for the customer who just submitted this reservation.
+ * The token is returned once at creation. It does not confirm the booking or sign the contract.
+ */
+export const getPublicContractPreview = async (req, res) => {
+  try {
+    const reservationId = String(req.params.reservationId || "").trim();
+    const token = String(req.query.token || "").trim();
+    if (!reservationId || !token) {
+      return res.status(404).json({ success: false, message: "Contract preview is not available." });
+    }
+
+    const booking = await Booking.findOne({ reservationId })
+      .select("_id completion.contractPreviewTokenHash")
+      .lean();
+    const expected = booking?.completion?.contractPreviewTokenHash || "";
+    const actual = hashToken(token);
+    const matches = expected
+      && expected.length === actual.length
+      && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
+    if (!matches) {
+      return res.status(404).json({ success: false, message: "Contract preview is not available." });
+    }
+
+    const preview = await renderContractPreviewHtml(booking._id);
+    res.json({
+      success: true,
+      html: preview.html,
+      contractNumber: preview.contractNumber,
+      source: preview.source,
+      status: "draft",
+    });
+  } catch (error) {
+    console.error("[contract-preview]", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Could not load the contract. Please try again.",
+    });
   }
 };
 
