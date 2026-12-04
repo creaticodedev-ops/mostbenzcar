@@ -8,6 +8,7 @@ import { getDisplayDailyPrices } from '../utils/promotionDisplay'
 import { carDisplayName } from '../utils/carDisplay'
 import { IconCalendar, IconCar, IconFuel, IconGear, IconPin, IconUsers } from '../components/home/icons'
 import { isMarketingImage, vehiclePhotos } from '../utils/publicCopy'
+import { applyPhotoFit } from '../utils/photoFit'
 import SeoHead from '../seo/SeoHead'
 import { booking } from '../components/ui/bookingUi'
 import { trackSearch } from '../analytics/ga4'
@@ -130,10 +131,10 @@ const SortMenu = ({ value, onChange, label }) => {
   }
 
   return (
-    <div className="fleet-sort" ref={rootRef} onKeyDown={onKey}>
+    <div className="vc-sort" ref={rootRef} onKeyDown={onKey}>
       <button
         type="button"
-        className="fleet-sort-btn"
+        className="vc-sort-btn"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -149,7 +150,7 @@ const SortMenu = ({ value, onChange, label }) => {
         </Glyph>
       </button>
       {open ? (
-        <ul className="fleet-sort-menu" id={listId} role="listbox" aria-label={label}>
+        <ul className="vc-sort-menu" id={listId} role="listbox" aria-label={label}>
           {SORTS.map((sort, index) => {
             const text = t(`cars.sort${sort === 'price-asc' ? 'PriceAsc' : sort === 'price-desc' ? 'PriceDesc' : sort === 'year' ? 'Year' : 'Recommended'}`)
             const selected = sort === value
@@ -185,64 +186,61 @@ const FleetCard = ({ car, fleet, currency, datesChecked, returnTo }) => {
   const locations = formatLocationsDisplay(car)
 
   return (
-    <article className="fleet-card">
-      <Link className="fleet-photo" to={details} state={{ fromCatalog: returnTo }} aria-label={name}>
+    <article className="vc-card">
+      <Link className="vc-photo" to={details} state={{ fromCatalog: returnTo }} aria-label={name}>
         {photo ? (
           <img
             src={photo}
             alt=""
-            width="640"
-            height="400"
+            width="1536"
+            height="1024"
             loading="lazy"
             decoding="async"
-            onLoad={(event) => {
-              const img = event.currentTarget
-              if (img.naturalWidth / img.naturalHeight > 1.85) img.classList.add('is-wide')
-            }}
+            onLoad={(event) => applyPhotoFit(event.currentTarget)}
             onError={() => setFailed(true)}
           />
         ) : (
-          <span className="fleet-photo-empty">
+          <span className="vc-photo-empty">
             <IconCar size={28} />
             {t('cars.photoPending')}
           </span>
         )}
         {car.category ? (
-          <span className="fleet-badge">
+          <span className="vc-badge">
             <CategoryIcon name={car.category} />
             {categoryLabel(t, car.category)}
           </span>
         ) : null}
-        {datesChecked ? <span className="fleet-ready">{t('cars.availableForDates')}</span> : null}
+        {datesChecked ? <span className="vc-ready">{t('cars.availableForDates')}</span> : null}
       </Link>
-      <div className="fleet-body">
-        <div className="fleet-heading">
+      <div className="vc-body">
+        <div className="vc-heading">
           <div>
             <h2><Link to={details} state={{ fromCatalog: returnTo }}>{name}</Link></h2>
-            {car.year ? <p className="fleet-year">{t('cars.model', { year: car.year })}</p> : null}
+            {car.year ? <p className="vc-year">{t('cars.model', { year: car.year })}</p> : null}
           </div>
-          <p className="fleet-price">
+          <p className="vc-price">
             <span>{t('cars.from')}</span>
             {price.showStrike ? <s>{currency}{price.original}</s> : null}
             <strong>{price.final}<small>{currency}</small></strong>
             <span>{t('carCard.perDay')}</span>
           </p>
         </div>
-        <div className="fleet-split" />
-        <ul className="fleet-specs">
+        <div className="vc-split" />
+        <ul className="vc-specs">
           {car.seating_capacity ? <li><IconUsers size={15} /><span>{t('carDetails.seats', { count: car.seating_capacity })}</span></li> : null}
           {car.transmission ? <li><IconGear size={15} /><span>{labelFor(t, 'gearbox', car.transmission)}</span></li> : null}
           {car.fuel_type ? <li><IconFuel size={15} /><span>{labelFor(t, 'fuel', car.fuel_type)}</span></li> : null}
         </ul>
         {locations && locations !== '—' ? (
-          <p className="fleet-where"><IconPin size={15} /><span>{locations}</span></p>
+          <p className="vc-where"><IconPin size={15} /><span>{locations}</span></p>
         ) : null}
-        <div className="fleet-actions">
-          <Link className="fleet-details" to={details} state={{ fromCatalog: returnTo }}>
+        <div className="vc-actions">
+          <Link className="vc-details" to={details} state={{ fromCatalog: returnTo }}>
             {t('cars.details')}
             <Glyph><path d="M5 12h14M13 6l6 6-6 6" /></Glyph>
           </Link>
-          <Link className="fleet-book" to={`${details}#reserve`} state={{ fromCatalog: returnTo }}>
+          <Link className="vc-book" to={`${details}#reserve`} state={{ fromCatalog: returnTo }}>
             <IconCalendar size={16} />
             {t('cars.book')}
           </Link>
@@ -379,32 +377,32 @@ const Cars = () => {
   const failed = !loading && (carsError || searchError) && !filteredCars.length
 
   return (
-    <div className={`fleet-page ${booking.pageBottom}`}>
+    <div className={`vc-page ${booking.pageBottom}`}>
       <SeoHead
         title="Véhicules à louer au Maroc"
         description="Parcourez la flotte MOST BENZ CAR : économique, compacte, SUV, automatique. Réservez en ligne au Maroc."
         path="/cars"
       />
       <div className="page-pad page-shell">
-        <img className="fleet-headlight" src="/brand/fleet-headlight-soft.webp" alt="" />
-        <p className="fleet-crumb">
+        <img className="vc-headlight" src="/brand/vc-headlight-soft.webp" alt="" />
+        <p className="vc-crumb">
           <Link to="/">{t('nav.home')}</Link>
           <span aria-hidden="true">/</span>
           <span>{t('nav.cars')}</span>
         </p>
-        <header className="fleet-intro">
-          <p className="fleet-eyebrow"><span>{t('cars.eyebrow')}</span><i /></p>
+        <header className="vc-intro">
+          <p className="vc-eyebrow"><span>{t('cars.eyebrow')}</span><i /></p>
           <h1>{t('cars.title')}</h1>
           <p>{t('cars.lead')}</p>
-          <div className="fleet-rule" aria-hidden="true" />
+          <div className="vc-rule" aria-hidden="true" />
         </header>
 
         {categories.length > 0 ? (
-          <div className="fleet-filters" role="group" aria-label={t('cars.categoryLabel')}>
+          <div className="vc-filters" role="group" aria-label={t('cars.categoryLabel')}>
             <button type="button" className={!categoryParam ? 'is-active' : ''} aria-pressed={!categoryParam} onClick={() => writeParams({ category: '' })}>
               <IconCar size={15} />
               <span>{t('cars.allCategories')}</span>
-              <span className="fleet-count">({filteredCars.length})</span>
+              <span className="vc-count">({filteredCars.length})</span>
             </button>
             {categories.map((category) => {
               const active = categoryParam.toLowerCase() === category.name.toLowerCase()
@@ -412,15 +410,15 @@ const Cars = () => {
                 <button key={category.name} type="button" className={active ? 'is-active' : ''} aria-pressed={active} onClick={() => writeParams({ category: category.name })}>
                   <CategoryIcon name={category.name} />
                   <span>{categoryLabel(t, category.name)}</span>
-                  <span className="fleet-count">({category.count})</span>
+                  <span className="vc-count">({category.count})</span>
                 </button>
               )
             })}
           </div>
         ) : null}
 
-        <div className="fleet-toolbar">
-          <p className="fleet-result">
+        <div className="vc-toolbar">
+          <p className="vc-result">
             {loading ? t('common.loading') : (
               <>
                 <strong>{visible.length}</strong>{' '}
@@ -428,8 +426,8 @@ const Cars = () => {
               </>
             )}
           </p>
-          <div className="fleet-tools">
-            <label className="fleet-search">
+          <div className="vc-tools">
+            <label className="vc-search">
               <Glyph><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Glyph>
               <input
                 type="search"
@@ -455,29 +453,29 @@ const Cars = () => {
         </div>
 
         {loading ? (
-          <div className="fleet-grid" aria-hidden="true">
+          <div className="vc-grid" aria-hidden="true">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="fleet-skeleton"><span /><span /><span /></div>
+              <div key={item} className="vc-skeleton"><span /><span /><span /></div>
             ))}
           </div>
         ) : failed ? (
-          <div className="fleet-empty">
+          <div className="vc-empty">
             <h2>{t('cars.error')}</h2>
-            <div className="fleet-empty-actions">
+            <div className="vc-empty-actions">
               <button type="button" className="is-primary" onClick={() => (isSearchData ? searchCarAvailability() : fetchCars())}>{t('cars.retry')}</button>
             </div>
           </div>
         ) : visible.length === 0 ? (
-          <div className="fleet-empty">
+          <div className="vc-empty">
             <h2>{t('cars.noCars')}</h2>
             <p>{t('cars.emptyLead')}</p>
-            <div className="fleet-empty-actions">
+            <div className="vc-empty-actions">
               <button type="button" className="is-primary" onClick={resetFilters}>{t('cars.reset')}</button>
               <button type="button" onClick={() => writeParams({ category: '' })}>{t('cars.allCategories')}</button>
             </div>
           </div>
         ) : (
-          <ul className="fleet-grid">
+          <ul className="vc-grid">
             {visible.map((car) => (
               <li key={car._id}>
                 <FleetCard car={car} fleet={cars} currency={money} datesChecked={isSearchData} returnTo={returnTo} />

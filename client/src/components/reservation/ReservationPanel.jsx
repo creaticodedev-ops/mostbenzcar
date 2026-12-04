@@ -9,6 +9,7 @@ import PaymentChoice from './PaymentChoice'
 import PriceLedger from './PriceLedger'
 import { serviceDisplayName } from '../../../../shared/optionalServices'
 import { booking } from '../ui/bookingUi'
+import { applyPhotoFit } from '../../utils/photoFit'
 
 const fieldInput =
   'cd-input min-w-0 flex-1 border-0 bg-transparent py-2.5 text-base leading-none text-ink placeholder:text-muted/55 focus:outline-none focus:ring-0'
@@ -564,7 +565,7 @@ export default function ReservationPanel({
                   ) : null}
                   <ReviewBlock title={t('carDetails.sectionTrip')} onEdit={() => goTo(0)} editLabel={t('carDetails.editStep')}>
                     <div className="cd-review-vehicle">
-                      {car.image ? <img src={car.image} alt="" /> : null}
+                      {car.image ? <img src={car.image} alt="" width="1536" height="1024" onLoad={(event) => applyPhotoFit(event.currentTarget)} /> : null}
                       <div>
                         <p className="font-medium text-ink">{car.brand} {car.model}</p>
                         <p>{daysLabel || t('carDetails.priceHint')}</p>

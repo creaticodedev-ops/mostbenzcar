@@ -167,30 +167,34 @@
 }
 
 .catalog-photo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 10.5rem;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  height: auto;
   margin: 0;
-  padding: 0.85rem 0.85rem 0.45rem;
+  padding: 0;
+  overflow: hidden;
   border: 0;
-  background:
-    radial-gradient(ellipse at 50% 88%, rgba(9, 13, 18, 0.08), transparent 62%),
-    #f4f5f7;
+  border-radius: 0.8rem 0.8rem 0 0;
+  background: #f4f5f7;
   cursor: pointer;
 }
 
 .catalog-photo img {
-  width: auto;
-  max-width: 100%;
-  max-height: 8.4rem;
-  object-fit: contain;
-  object-position: center bottom;
-  transition: transform 0.45s ease;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
 }
 
-.catalog-card:hover .catalog-photo img {
-  transform: translateY(-4px);
+.catalog-photo img[data-fit='contain'] {
+  object-fit: contain;
 }
 
 .catalog-body {
@@ -283,38 +287,58 @@
 }
 
 .catalog-actions {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
   gap: 0.45rem;
   margin-top: 0.75rem;
 }
 
 .catalog-book,
 .catalog-details {
-  min-height: 2.45rem;
-  border-radius: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  height: 2.625rem;
+  min-height: 2.625rem;
+  padding: 0 0.4rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.catalog-book svg,
+.catalog-details svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+}
+
 .catalog-book {
-  flex: 1;
-  border: 0;
-  background: var(--cat-deep);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border: 1px solid #a80014;
+  background: #a80014;
   color: #fff;
 }
 
 .catalog-book:hover {
-  background: var(--cat-red);
+  background: #8e0011;
+  border-color: #8e0011;
 }
 
 .catalog-details {
-  flex: 1;
-  border: 1px solid rgba(9, 13, 18, 0.14);
+  border: 1px solid #e4e6ea;
   background: #fff;
   color: var(--cat-ink);
+}
+
+.catalog-details:hover {
+  border-color: #c5cad1;
+  background: #fafbfc;
 }
 
 .catalog-empty {

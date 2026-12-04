@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../i18n/I18nContext'
+import { AdminSelect } from '../../admin/ui'
 import {
   ALL_ACTION_TYPES,
   countGranted,
@@ -287,7 +288,7 @@ const PermissionMatrix = ({
               {t('superadmin.perms.copyFrom')}
             </span>
             <div className="flex gap-2">
-              <select
+              <AdminSelect
                 value={copyFromId}
                 onChange={(e) => setCopyFromId(e.target.value)}
                 className="min-w-0 flex-1 bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm outline-none focus:border-cyan-600/60"
@@ -299,7 +300,7 @@ const PermissionMatrix = ({
                     {isFullAccess(a.permissions) ? ` (${t('superadmin.perms.badgeFull')})` : ''}
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
               <button
                 type="button"
                 disabled={!copyFromId}
@@ -314,7 +315,7 @@ const PermissionMatrix = ({
             <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
               {t('superadmin.perms.compareWith')}
             </span>
-            <select
+            <AdminSelect
               value={compareId}
               onChange={(e) => setCompareId(e.target.value)}
               className="w-full bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm outline-none focus:border-cyan-600/60"
@@ -325,7 +326,7 @@ const PermissionMatrix = ({
                   {a.name || a.email}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
         </div>
 

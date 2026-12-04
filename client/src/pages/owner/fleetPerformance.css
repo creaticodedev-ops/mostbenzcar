@@ -355,7 +355,8 @@
   font-size: 0.75rem;
 }
 
-.fp-command .fp-select {
+.fp-command .fp-select,
+.fp-command .admin-combobox.fp-select {
   width: auto;
   max-width: 11.5rem;
 }

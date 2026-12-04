@@ -4,6 +4,7 @@ import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
+import { AdminSelect } from '../../admin/ui'
 
 const emptyForm = {
   name: '',
@@ -284,21 +285,21 @@ const ExportTemplates = () => {
             </div>
             <div className="space-y-1">
               <label className={labelClass}>{t('admin.templates.typeLabel')}</label>
-              <select className={inputClass} value={form.type} onChange={(e) => setField('type', e.target.value)}>
+              <AdminSelect className={inputClass} value={form.type} onChange={(e) => setField('type', e.target.value)}>
                 <option value="contract">{t('admin.templates.type.contract')}</option>
                 <option value="invoice">{t('admin.templates.type.invoice')}</option>
                 <option value="custom">{t('admin.templates.type.custom')}</option>
-              </select>
+              </AdminSelect>
             </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className={labelClass}>{t('admin.templates.pageSize')}</label>
-              <select className={inputClass} value={form.pageSize} onChange={(e) => setField('pageSize', e.target.value)}>
+              <AdminSelect className={inputClass} value={form.pageSize} onChange={(e) => setField('pageSize', e.target.value)}>
                 <option value="A4">A4</option>
                 <option value="Letter">Letter</option>
-              </select>
+              </AdminSelect>
             </div>
             <label className="flex items-center gap-2 text-sm text-gray-700 mt-6">
               <input type="checkbox" checked={form.isDefault} onChange={(e) => setField('isDefault', e.target.checked)} />

@@ -4,6 +4,7 @@ import { useAppContext } from '../../../context/AppContext'
 import { useI18n } from '../../../i18n/I18nContext'
 import { getErrorMessage } from '../../../utils/apiError'
 import './invoiceWorkspace.css'
+import { AdminSelect } from '../../../admin/ui'
 
 const money = (value, currency = 'MAD') => {
   const n = Number(value) || 0
@@ -511,11 +512,11 @@ const InvoiceComposer = ({
           <Section number={4} title={t('admin.invoices.sectionPayment')}>
             <div className="invw-grid is-3">
               <Field label={t('admin.invoices.paymentStatus')}>
-                <select value={form.paymentStatus} onChange={(e) => update('paymentStatus', e.target.value)}>
+                <AdminSelect value={form.paymentStatus} onChange={(e) => update('paymentStatus', e.target.value)}>
                   <option value="pending">{t('admin.invoices.statusPending')}</option>
                   <option value="partial">{t('admin.invoices.statusPartial')}</option>
                   <option value="paid">{t('admin.invoices.statusPaid')}</option>
-                </select>
+                </AdminSelect>
               </Field>
               <Field label={t('admin.invoices.amountPaid')}>
                 <input
@@ -528,13 +529,13 @@ const InvoiceComposer = ({
                 />
               </Field>
               <Field label={t('admin.invoices.paymentMethod')}>
-                <select value={form.paymentMethod} onChange={(e) => update('paymentMethod', e.target.value)}>
+                <AdminSelect value={form.paymentMethod} onChange={(e) => update('paymentMethod', e.target.value)}>
                   <option value="cash">{t('admin.invoices.methodCash')}</option>
                   <option value="card">{t('admin.invoices.methodCard')}</option>
                   <option value="bank_transfer">{t('admin.invoices.methodTransfer')}</option>
                   <option value="check">{t('admin.invoices.methodCheck')}</option>
                   <option value="other">{t('admin.invoices.methodOther')}</option>
-                </select>
+                </AdminSelect>
               </Field>
               <Field label={t('admin.invoices.paymentReference')}>
                 <input value={form.paymentReference} onChange={(e) => update('paymentReference', e.target.value)} />

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../../utils/apiError'
-import { VEHICLE_CATEGORIES } from '../../../utils/vehicleCategories'
+import { VEHICLE_CATEGORIES, categoryLabel } from '../../../utils/vehicleCategories'
 import ConfirmDialog from '../../../components/owner/ConfirmDialog'
-import { AdminDrawer } from '../../../admin/ui'
+import { AdminSelect, AdminDrawer } from '../../../admin/ui'
 import {
   EmptyState,
   Field,
@@ -459,11 +459,11 @@ const PromotionsPanel = ({ axios, t, currency }) => {
                   <input className={settingsUi.input} value={form.name} onChange={(e) => set('name', e.target.value)} required />
                 </Field>
                 <Field label={t('admin.settings.promoOccasion')}>
-                  <select className={settingsUi.select} value={form.occasion} onChange={(e) => set('occasion', e.target.value)}>
+                  <AdminSelect className={settingsUi.select} value={form.occasion} onChange={(e) => set('occasion', e.target.value)}>
                     {OCCASIONS.map((o) => (
                       <option key={o} value={o}>{t(`admin.settings.promoOccasionLabel.${o}`)}</option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </Field>
                 <Field label={t('admin.settings.promoCode')} hint={t('admin.settings.promoCodeHint')}>
                   <input className={`${settingsUi.input} uppercase`} value={form.code}
@@ -474,11 +474,11 @@ const PromotionsPanel = ({ axios, t, currency }) => {
                     onChange={(e) => set('priority', e.target.value)} />
                 </Field>
                 <Field label={t('admin.settings.discountType')}>
-                  <select className={settingsUi.select} value={form.discountType}
+                  <AdminSelect className={settingsUi.select} value={form.discountType}
                     onChange={(e) => set('discountType', e.target.value)}>
                     <option value="percentage">{t('admin.settings.discountPercentage')}</option>
                     <option value="fixed">{t('admin.settings.discountFixed')}</option>
-                  </select>
+                  </AdminSelect>
                 </Field>
                 <Field label={t('admin.settings.discountValue')} hint={t('admin.settings.discountValueHint')}>
                   <input type="number" min={0} step="0.01" className={settingsUi.input}
@@ -557,7 +557,7 @@ const PromotionsPanel = ({ axios, t, currency }) => {
                             )
                           }}
                         />
-                        {cat}
+                        {categoryLabel(t, cat)}
                       </label>
                     )
                   })}

@@ -5,7 +5,7 @@ import Title from '../../components/owner/Title'
 import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
-import { EmptyState, SkeletonBlock, StatusBadge } from '../../admin/ui'
+import { AdminSelect, EmptyState, SkeletonBlock, StatusBadge } from '../../admin/ui'
 import { customerEmail, signatureTone } from '../../components/owner/bookings/reservationHelpers'
 
 const formatDt = (v, language) => {
@@ -168,7 +168,7 @@ const SignatureRequests = () => {
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="text-sm min-w-0">
           <span className="admin-label">{t('admin.signatureRequests.filterStatus')}</span>
-          <select
+          <AdminSelect
             value={status}
             onChange={(e) => {
               setPage(1)
@@ -182,7 +182,7 @@ const SignatureRequests = () => {
             <option value="signed">{t('admin.signatureRequests.statuses.signed')}</option>
             <option value="expired">{t('admin.signatureRequests.statuses.expired')}</option>
             <option value="cancelled">{t('admin.signatureRequests.statuses.cancelled')}</option>
-          </select>
+          </AdminSelect>
         </label>
         <label className="min-w-0 flex-1 text-sm">
           <span className="admin-label">{t('admin.signatureRequests.search')}</span>

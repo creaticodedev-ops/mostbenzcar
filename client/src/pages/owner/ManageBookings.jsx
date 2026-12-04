@@ -26,7 +26,7 @@ import toast from 'react-hot-toast'
 import { escapeHtml, getErrorMessage } from '../../utils/apiError'
 import PhoneInput, { isPhoneValid } from '../../components/PhoneInput'
 import { buildSignatureLinkToCustomerWaUrl, buildWaMeUrl, createExternalTabOpener, openOwnerSignedContractWhatsApp, preferCustomerWhatsAppUrl } from '../../utils/whatsapp'
-import { AdminDrawer, DrawerSection, FormField } from '../../admin/ui'
+import { AdminSelect, AdminDrawer, DrawerSection, FormField } from '../../admin/ui'
 import { downloadXlsx } from '../../utils/downloadXlsx'
 import { openDocumentPdf } from '../../utils/openDocumentPdf'
 import DocumentGenerationOverlay from '../../components/DocumentGenerationOverlay'
@@ -923,7 +923,7 @@ const ManageBookings = () => {
             }}
             placeholder={t('admin.bookings.quickSearchPlaceholder')}
           />
-          <select
+          <AdminSelect
             className="res-filter-chip"
             value={filters.status}
             onChange={(e) => setQuickFilter('status', e.target.value)}
@@ -936,8 +936,8 @@ const ManageBookings = () => {
             <option value="active">{t('admin.bookings.statuses.active')}</option>
             <option value="completed">{t('admin.bookings.statuses.completed')}</option>
             <option value="cancelled">{t('admin.bookings.statuses.cancelled')}</option>
-          </select>
-          <select
+          </AdminSelect>
+          <AdminSelect
             className="res-filter-chip"
             value={filters.paymentStatus}
             onChange={(e) => setQuickFilter('paymentStatus', e.target.value)}
@@ -948,7 +948,7 @@ const ManageBookings = () => {
             <option value="paid">{t('admin.bookings.paymentLabels.paid')}</option>
             <option value="failed">{t('admin.bookings.paymentLabels.failed')}</option>
             <option value="refunded">{t('admin.bookings.paymentLabels.refunded')}</option>
-          </select>
+          </AdminSelect>
           <button type="button" className="admin-btn admin-btn-secondary res-btn shrink-0" onClick={applySearch}>
             {t('admin.bookings.applyFilters')}
           </button>
@@ -982,7 +982,7 @@ const ManageBookings = () => {
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.status')}</label>
-              <select className={inputClass} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+              <AdminSelect className={inputClass} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
                 <option value="">{t('admin.bookings.allStatuses')}</option>
                 <option value="pending">{t('admin.bookings.statuses.pending')}</option>
                 <option value="confirmed">{t('admin.bookings.statuses.confirmed')}</option>
@@ -990,45 +990,45 @@ const ManageBookings = () => {
                 <option value="active">{t('admin.bookings.statuses.active')}</option>
                 <option value="completed">{t('admin.bookings.statuses.completed')}</option>
                 <option value="cancelled">{t('admin.bookings.statuses.cancelled')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.paymentStatus')}</label>
-              <select className={inputClass} value={filters.paymentStatus} onChange={(e) => setFilters({ ...filters, paymentStatus: e.target.value })}>
+              <AdminSelect className={inputClass} value={filters.paymentStatus} onChange={(e) => setFilters({ ...filters, paymentStatus: e.target.value })}>
                 <option value="">{t('admin.bookings.allPayments')}</option>
                 <option value="pending">{t('admin.bookings.paymentLabels.unpaid')}</option>
                 <option value="paid">{t('admin.bookings.paymentLabels.paid')}</option>
                 <option value="failed">{t('admin.bookings.paymentLabels.failed')}</option>
                 <option value="refunded">{t('admin.bookings.paymentLabels.refunded')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.channel')}</label>
-              <select className={inputClass} value={filters.channel} onChange={(e) => setFilters({ ...filters, channel: e.target.value })}>
+              <AdminSelect className={inputClass} value={filters.channel} onChange={(e) => setFilters({ ...filters, channel: e.target.value })}>
                 <option value="">{t('admin.bookings.allChannels')}</option>
-                <option value="online">Online</option>
-                <option value="walk_in">Walk-in</option>
-              </select>
+                <option value="online">{t('admin.bookings.channelOnline')}</option>
+                <option value="walk_in">{t('admin.bookings.channelWalkIn')}</option>
+              </AdminSelect>
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.signature')}</label>
-              <select className={inputClass} value={sigFilter} onChange={(e) => setSigFilter(e.target.value)}>
+              <AdminSelect className={inputClass} value={sigFilter} onChange={(e) => setSigFilter(e.target.value)}>
                 <option value="">{t('admin.bookings.filterAll')}</option>
                 <option value="none">{t('admin.bookings.requestStatuses.none')}</option>
                 <option value="pending">{t('admin.bookings.requestStatuses.pending')}</option>
                 <option value="signed">{t('admin.bookings.requestStatuses.signed')}</option>
                 <option value="expired">{t('admin.bookings.requestStatuses.expired')}</option>
                 <option value="cancelled">{t('admin.bookings.requestStatuses.cancelled')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.contract')}</label>
-              <select className={inputClass} value={contractFilter} onChange={(e) => setContractFilter(e.target.value)}>
+              <AdminSelect className={inputClass} value={contractFilter} onChange={(e) => setContractFilter(e.target.value)}>
                 <option value="">{t('admin.bookings.filterAll')}</option>
                 <option value="none">{t('admin.bookings.contractLabels.none')}</option>
                 <option value="in_progress">{t('admin.bookings.contractLabels.in_progress')}</option>
                 <option value="ready">{t('admin.bookings.contractLabels.ready')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div>
               <label className="admin-label">{t('admin.bookings.pickupLocation')}</label>
@@ -1332,7 +1332,7 @@ const ManageBookings = () => {
                 <input className={inputClass} value={editForm.customerName} onChange={(e) => setEditForm({ ...editForm, customerName: e.target.value })} required />
               </FormField>
               <FormField label={t('admin.bookings.phone')} required>
-                <PhoneInput value={editForm.customerPhone} onChange={(customerPhone) => setEditForm({ ...editForm, customerPhone })} required inputClassName="admin-input min-h-11 h-auto" />
+                <PhoneInput variant="admin" value={editForm.customerPhone} onChange={(customerPhone) => setEditForm({ ...editForm, customerPhone })} required inputClassName="min-h-11 h-auto" />
               </FormField>
               <FormField
                 label={t('admin.bookings.email')}
@@ -1350,22 +1350,22 @@ const ManageBookings = () => {
             </DrawerSection>
             <DrawerSection title={t('admin.bookings.status')}>
               <FormField label={t('admin.bookings.status')}>
-                <select className={inputClass} value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
+                <AdminSelect className={inputClass} value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
                   <option value="pending">{t('admin.bookings.statuses.pending')}</option>
                   <option value="confirmed">{t('admin.bookings.statuses.confirmed')}</option>
                   <option value="ready_for_pickup">{t('admin.bookings.statuses.ready_for_pickup')}</option>
                   <option value="active">{t('admin.bookings.statuses.active')}</option>
                   <option value="completed">{t('admin.bookings.statuses.completed')}</option>
                   <option value="cancelled">{t('admin.bookings.statuses.cancelled')}</option>
-                </select>
+                </AdminSelect>
               </FormField>
               <FormField label={t('admin.bookings.paymentStatus')}>
-                <select className={inputClass} value={editForm.paymentStatus} onChange={(e) => setEditForm({ ...editForm, paymentStatus: e.target.value })}>
+                <AdminSelect className={inputClass} value={editForm.paymentStatus} onChange={(e) => setEditForm({ ...editForm, paymentStatus: e.target.value })}>
                   <option value="pending">{t('admin.bookings.paymentLabels.unpaid')}</option>
                   <option value="paid">{t('admin.bookings.paymentLabels.paid')}</option>
                   <option value="failed">{t('admin.bookings.paymentLabels.failed')}</option>
                   <option value="refunded">{t('admin.bookings.paymentLabels.refunded')}</option>
-                </select>
+                </AdminSelect>
               </FormField>
               <FormField label={t('admin.walkIn.pickup')} required>
                 <DateField mode="datetime" className={inputClass} value={editForm.pickupDate} onChange={(pickupDate) => setEditForm({ ...editForm, pickupDate })} required />

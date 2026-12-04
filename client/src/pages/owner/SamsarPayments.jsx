@@ -1,6 +1,6 @@
 import React from 'react'
 import AccountingLedgerPage, { toInputDate } from './AccountingLedgerPage'
-import { CurrencyInput, DrawerSection, FormField, SearchSelect, SegmentedControl } from '../../admin/ui'
+import { AdminSelect, CurrencyInput, DrawerSection, FormField, SearchSelect, SegmentedControl } from '../../admin/ui'
 import DateField from '../../components/calendar/DateField'
 
 const config = {
@@ -105,11 +105,11 @@ const config = {
           />
         </FormField>
         <FormField label={t('admin.accounting.paymentMethod')} className="sm:col-span-2">
-          <select className="admin-input" value={form.paymentMethod} onChange={(e) => setField('paymentMethod', e.target.value)}>
+          <AdminSelect className="admin-input" value={form.paymentMethod} onChange={(e) => setField('paymentMethod', e.target.value)}>
             {['cash', 'bank_transfer', 'check', 'card', 'other'].map((s) => (
               <option key={s} value={s}>{t(`admin.accounting.paymentMethods.${s}`)}</option>
             ))}
-          </select>
+          </AdminSelect>
         </FormField>
         <FormField label={t('admin.accounting.notes')} className="sm:col-span-2">
           <textarea rows={3} className="admin-input" value={form.notes} onChange={(e) => setField('notes', e.target.value)} />

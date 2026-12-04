@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../../components/owner/ConfirmDialog'
 import DocumentGenerationOverlay from '../../components/DocumentGenerationOverlay'
 import { useDocumentGeneration } from '../../hooks/useDocumentGeneration'
-import { CurrencyInput, FormField, StatusBadge, SkeletonBlock, ErrorState } from '../../admin/ui'
+import { AdminSelect, CurrencyInput, FormField, StatusBadge, SkeletonBlock, ErrorState } from '../../admin/ui'
 import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
@@ -737,7 +737,7 @@ const WalkInReady = () => {
                   />
                 </FormField>
                 <FormField label={t('admin.accounting.paymentMethod')} required>
-                  <select
+                  <AdminSelect
                     className="admin-input"
                     value={payForm.method}
                     onChange={(e) => setPayForm((prev) => ({ ...prev, method: e.target.value }))}
@@ -747,7 +747,7 @@ const WalkInReady = () => {
                         {t(`admin.walkInReady.methods.${method}`)}
                       </option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </FormField>
                 <FormField label={t('admin.walkInReady.paymentDate')} required>
                   <DateField

@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../utils/apiError'
 import { openDocumentPdf } from '../../utils/openDocumentPdf'
 import DateField from '../../components/calendar/DateField'
 import { downloadXlsx } from '../../utils/downloadXlsx'
+import { AdminSelect } from '../../admin/ui'
 
 const formatDateTime = (value) => {
   if (!value) return '—'
@@ -639,7 +640,7 @@ const Contracts = () => {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-600">{t('admin.contracts.booking')}</label>
-              <select
+              <AdminSelect
                 className={inputClass}
                 value={generateForm.bookingId}
                 onChange={(e) => loadBookingDetails(e.target.value)}
@@ -651,11 +652,11 @@ const Contracts = () => {
                     {b.reservationId} — {b.customerName} ({formatDateTime(b.pickupDate)})
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-600">{t('admin.contracts.template')}</label>
-              <select
+              <AdminSelect
                 className={inputClass}
                 value={generateForm.templateId}
                 onChange={(e) => setGenerateForm((f) => ({ ...f, templateId: e.target.value }))}
@@ -664,7 +665,7 @@ const Contracts = () => {
                 {templates.map((tpl) => (
                   <option key={tpl._id} value={tpl._id}>{tpl.name}</option>
                 ))}
-              </select>
+              </AdminSelect>
             </div>
           </div>
 

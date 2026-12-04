@@ -1,5 +1,5 @@
 import React from 'react'
-import { EmptyState, SkeletonBlock } from '../../../admin/ui'
+import { AdminSelect, EmptyState, SkeletonBlock } from '../../../admin/ui'
 import ActionMenu from './ActionMenu'
 import {
   BookingStatusBadge,
@@ -242,7 +242,7 @@ const ReservationList = ({
               {t('admin.bookings.next')}
             </button>
             {onPageSize ? (
-              <select
+              <AdminSelect
                 className="res-inline-select"
                 value={pagination.limit}
                 onChange={(e) => onPageSize(Number(e.target.value))}
@@ -251,7 +251,7 @@ const ReservationList = ({
                 {[10, 20, 50].map((n) => (
                   <option key={n} value={n}>{t('admin.bookings.perPageOption', { count: n })}</option>
                 ))}
-              </select>
+              </AdminSelect>
             ) : null}
           </div>
         </div>

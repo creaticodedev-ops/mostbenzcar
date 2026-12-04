@@ -2,7 +2,7 @@ import React from 'react'
 import AccountingLedgerPage, {
   toInputDate,
 } from './AccountingLedgerPage'
-import { CurrencyInput, DrawerSection, FormField, VehicleSelect, SegmentedControl } from '../../admin/ui'
+import { AdminSelect, CurrencyInput, DrawerSection, FormField, VehicleSelect, SegmentedControl } from '../../admin/ui'
 import DateField from '../../components/calendar/DateField'
 
 const VEHICLE_CATEGORIES = [
@@ -104,11 +104,11 @@ const config = {
           />
         </FormField>
         <FormField label={t('admin.accounting.category')}>
-          <select className="admin-input" value={form.category} onChange={(e) => setField('category', e.target.value)} required>
+          <AdminSelect className="admin-input" value={form.category} onChange={(e) => setField('category', e.target.value)} required>
             {VEHICLE_CATEGORIES.map((c) => (
               <option key={c} value={c}>{t(`admin.accounting.vehicleCategories.${c}`)}</option>
             ))}
-          </select>
+          </AdminSelect>
         </FormField>
         <FormField label={t('admin.accounting.odometer')}>
           <input type="number" min="0" className="admin-input" value={form.odometerKm} onChange={(e) => setField('odometerKm', e.target.value)} />
@@ -135,11 +135,11 @@ const config = {
           />
         </FormField>
         <FormField label={t('admin.accounting.paymentMethod')} className="sm:col-span-2">
-          <select className="admin-input" value={form.paymentMethod} onChange={(e) => setField('paymentMethod', e.target.value)}>
+          <AdminSelect className="admin-input" value={form.paymentMethod} onChange={(e) => setField('paymentMethod', e.target.value)}>
             {['cash', 'bank_transfer', 'check', 'card', 'other'].map((s) => (
               <option key={s} value={s}>{t(`admin.accounting.paymentMethods.${s}`)}</option>
             ))}
-          </select>
+          </AdminSelect>
         </FormField>
         <FormField label={t('admin.accounting.notes')} className="sm:col-span-2">
           <textarea rows={3} className="admin-input" value={form.notes} onChange={(e) => setField('notes', e.target.value)} />

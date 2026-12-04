@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useI18n } from '../../i18n/I18nContext'
 import PromotionBadge from '../PromotionBadge'
 import { vehiclePhotos } from '../../utils/publicCopy'
+import { applyPhotoFit } from '../../utils/photoFit'
 
 const Chevron = ({ back = false }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -167,6 +168,7 @@ export default function VehicleGallery({ car, currency, alt }) {
             aria-hidden="true"
             className="cd-stage-img is-under"
             draggable={false}
+            onLoad={(event) => applyPhotoFit(event.currentTarget)}
           />
         ) : null}
         <img
@@ -179,6 +181,7 @@ export default function VehicleGallery({ car, currency, alt }) {
           decoding="async"
           draggable={false}
           className={`cd-stage-img${prev != null ? ' is-swap' : ''}`}
+          onLoad={(event) => applyPhotoFit(event.currentTarget)}
           onAnimationEnd={() => setPrev(null)}
         />
 
@@ -224,6 +227,7 @@ export default function VehicleGallery({ car, currency, alt }) {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
+                  onLoad={(event) => applyPhotoFit(event.currentTarget)}
                 />
               </button>
             </li>

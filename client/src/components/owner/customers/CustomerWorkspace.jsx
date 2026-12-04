@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FormField } from '../../../admin/ui'
+import { AdminSelect, FormField } from '../../../admin/ui'
+import DateField from '../../calendar/DateField'
 import WhatsAppGlyph from '../../WhatsAppGlyph'
 import { customerEmail } from '../../../utils/customerEmail'
 import { getErrorMessage } from '../../../utils/apiError'
@@ -415,16 +416,16 @@ const CustomerWorkspace = ({
               ))}
               <div className="grid sm:grid-cols-2 gap-3">
                 <FormField label={t('admin.customers.satisfaction')}>
-                  <select className="admin-input" value={satisfaction} onChange={(e) => setSatisfaction(e.target.value)}>
+                  <AdminSelect className="admin-input" value={satisfaction} onChange={(e) => setSatisfaction(e.target.value)}>
                     <option value="">{t('admin.customers.notSet')}</option>
                     <option value="excellent">{t('admin.customers.sat.excellent')}</option>
                     <option value="good">{t('admin.customers.sat.good')}</option>
                     <option value="neutral">{t('admin.customers.sat.neutral')}</option>
                     <option value="poor">{t('admin.customers.sat.poor')}</option>
-                  </select>
+                  </AdminSelect>
                 </FormField>
                 <FormField label={t('admin.customers.nextFollowUp')}>
-                  <input type="datetime-local" className="admin-input" value={nextFollowUp} onChange={(e) => setNextFollowUp(e.target.value)} />
+                  <DateField mode="datetime" className="admin-input" value={nextFollowUp} onChange={setNextFollowUp} />
                 </FormField>
               </div>
               <FormField label={t('admin.customers.careNotes')}>
@@ -489,12 +490,12 @@ const CustomerWorkspace = ({
             </div>
             <div className="crm-surface flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3">
               <FormField label={t('admin.customers.linkedReservation')} className="flex-1 min-w-0 sm:min-w-[12rem]">
-                <select className="admin-input" value={waBooking} onChange={(e) => setWaBooking(e.target.value)}>
+                <AdminSelect className="admin-input" value={waBooking} onChange={(e) => setWaBooking(e.target.value)}>
                   <option value="">{t('admin.customers.latestReservation')}</option>
                   {bookings.map((b) => (
                     <option key={b._id} value={b._id}>{b.reservationId} · {b.status}</option>
                   ))}
-                </select>
+                </AdminSelect>
               </FormField>
               <button type="button" className="admin-btn admin-btn-whatsapp w-full sm:w-auto" disabled={busy || !customer.phone} onClick={() => sendWhatsApp(waTemplate, waBooking)}>
                 <WhatsAppGlyph className="h-3.5 w-3.5" />
@@ -575,10 +576,10 @@ const CustomerWorkspace = ({
             ))}
             <Stars value={reviewRating} onChange={setReviewRating} size="text-2xl" />
             <FormField label={t('admin.customers.linkedReservation')}>
-              <select className="admin-input" value={reviewBooking} onChange={(e) => setReviewBooking(e.target.value)}>
+              <AdminSelect className="admin-input" value={reviewBooking} onChange={(e) => setReviewBooking(e.target.value)}>
                 <option value="">{t('admin.customers.latestReservation')}</option>
                 {bookings.map((b) => <option key={b._id} value={b._id}>{b.reservationId}</option>)}
-              </select>
+              </AdminSelect>
             </FormField>
             <textarea className="admin-input" rows={2} placeholder={t('admin.customers.feedbackPlaceholder')} value={reviewText} onChange={(e) => setReviewText(e.target.value)} />
             <textarea className="admin-input" rows={2} placeholder={t('admin.customers.internalResponse')} value={internalResponse} onChange={(e) => setInternalResponse(e.target.value)} />

@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { AdminPage, PageHeader, VehicleSelect } from '../../admin/ui'
+import { AdminSelect, AdminPage, PageHeader, VehicleSelect } from '../../admin/ui'
 import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
 import { assets } from '../../assets/assets'
-import { VEHICLE_CATEGORIES } from '../../utils/vehicleCategories'
+import { VEHICLE_CATEGORIES, categoryLabel } from '../../utils/vehicleCategories'
 import VehiclePerformanceDrawer from '../../components/owner/VehiclePerformanceDrawer'
 import {
   activeFilterChips,
@@ -340,7 +340,7 @@ const VehicleStatsListPage = () => {
               className="fp-range-fields"
             />
           </div>
-          <select className="fp-select" value={filters.sort} onChange={(e) => setFilter('sort', e.target.value)} aria-label={t('admin.vehicleStats.sortBy')}>
+          <AdminSelect className="fp-select" value={filters.sort} onChange={(e) => setFilter('sort', e.target.value)} aria-label={t('admin.vehicleStats.sortBy')}>
             <option value="revenueDesc">{t('admin.vehicleStats.sortRevenueDesc')}</option>
             <option value="revenueAsc">{t('admin.vehicleStats.sortRevenueAsc')}</option>
             <option value="utilDesc">{t('admin.vehicleStats.sortUtilDesc')}</option>
@@ -351,7 +351,7 @@ const VehicleStatsListPage = () => {
             <option value="maintDesc">{t('admin.vehicleStats.sortMaint')}</option>
             <option value="perfDesc">{t('admin.vehicleStats.sortPerfDesc')}</option>
             <option value="perfAsc">{t('admin.vehicleStats.sortPerfAsc')}</option>
-          </select>
+          </AdminSelect>
           <button type="button" className={`fp-ghost ${filtersOpen ? 'is-on' : ''}`} onClick={() => setFiltersOpen((open) => !open)}>
             {t('admin.vehicleStats.filters')}
             {chips.length ? <em className="fp-filter-count">{chips.length}</em> : null}
@@ -383,42 +383,42 @@ const VehicleStatsListPage = () => {
             </div>
             <div className="fp-field">
               <label htmlFor="fp-brand">{t('admin.vehicleStats.filterBrand')}</label>
-              <select id="fp-brand" className="fp-select" value={filters.brand} onChange={(e) => setFilters((prev) => ({ ...prev, brand: e.target.value, model: '' }))}>
+              <AdminSelect id="fp-brand" className="fp-select" value={filters.brand} onChange={(e) => setFilters((prev) => ({ ...prev, brand: e.target.value, model: '' }))}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
                 {brands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-              </select>
+              </AdminSelect>
             </div>
             <div className="fp-field">
               <label htmlFor="fp-model">{t('admin.vehicleStats.filterModel')}</label>
-              <select id="fp-model" className="fp-select" value={filters.model} onChange={(e) => setFilter('model', e.target.value)}>
+              <AdminSelect id="fp-model" className="fp-select" value={filters.model} onChange={(e) => setFilter('model', e.target.value)}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
                 {models.map((model) => <option key={model} value={model}>{model}</option>)}
-              </select>
+              </AdminSelect>
             </div>
             <div className="fp-field">
               <label htmlFor="fp-cat">{t('admin.vehicleStats.filterCategory')}</label>
-              <select id="fp-cat" className="fp-select" value={filters.category} onChange={(e) => setFilter('category', e.target.value)}>
+              <AdminSelect id="fp-cat" className="fp-select" value={filters.category} onChange={(e) => setFilter('category', e.target.value)}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
-                {VEHICLE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
-              </select>
+                {VEHICLE_CATEGORIES.map((category) => <option key={category} value={category}>{categoryLabel(t, category)}</option>)}
+              </AdminSelect>
             </div>
             <div className="fp-field">
               <label htmlFor="fp-status">{t('admin.vehicleStats.filterStatus')}</label>
-              <select id="fp-status" className="fp-select" value={filters.status} onChange={(e) => setFilter('status', e.target.value)}>
+              <AdminSelect id="fp-status" className="fp-select" value={filters.status} onChange={(e) => setFilter('status', e.target.value)}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
                 <option value="available">{t('admin.vehicleStats.statusAvailable')}</option>
                 <option value="rented">{t('admin.vehicleStats.statusRented')}</option>
                 <option value="maintenance">{t('admin.vehicleStats.statusMaintenance')}</option>
                 <option value="offline">{t('admin.vehicleStats.statusOffline')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div className="fp-field">
               <label htmlFor="fp-avail">{t('admin.vehicleStats.filterAvailability')}</label>
-              <select id="fp-avail" className="fp-select" value={filters.availability} onChange={(e) => setFilter('availability', e.target.value)}>
+              <AdminSelect id="fp-avail" className="fp-select" value={filters.availability} onChange={(e) => setFilter('availability', e.target.value)}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
                 <option value="free">{t('admin.vehicleStats.availFree')}</option>
                 <option value="booked">{t('admin.vehicleStats.availBooked')}</option>
-              </select>
+              </AdminSelect>
             </div>
             <div className="fp-field">
               <span>{t('admin.vehicleStats.filterUtil')}</span>
@@ -440,11 +440,11 @@ const VehicleStatsListPage = () => {
             </div>
             <div className="fp-field">
               <label htmlFor="fp-maint">{t('admin.vehicleStats.filterMaintenance')}</label>
-              <select id="fp-maint" className="fp-select" value={filters.maintenance} onChange={(e) => setFilter('maintenance', e.target.value)}>
+              <AdminSelect id="fp-maint" className="fp-select" value={filters.maintenance} onChange={(e) => setFilter('maintenance', e.target.value)}>
                 <option value="">{t('admin.vehicleStats.any')}</option>
                 <option value="open">{t('admin.vehicleStats.maintOpen')}</option>
                 <option value="none">{t('admin.vehicleStats.maintClear')}</option>
-              </select>
+              </AdminSelect>
             </div>
           </div>
         ) : null}

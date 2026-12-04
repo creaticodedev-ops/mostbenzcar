@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useSuperAdmin, saError } from '../../context/SuperAdminContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { summarizeAccess } from '../../utils/permissionMeta'
+import { AdminSelect } from '../../admin/ui'
 
 const emptyForm = {
   name: '',
@@ -167,7 +168,7 @@ const SuperAdminAdmins = () => {
           placeholder="Search name, email, agency…"
           className="flex-1 min-w-[12rem] bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm outline-none focus:border-cyan-600/60"
         />
-        <select
+        <AdminSelect
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm"
@@ -176,8 +177,8 @@ const SuperAdminAdmins = () => {
           <option value="active">Active</option>
           <option value="suspended">Suspended</option>
           <option value="disabled">Disabled</option>
-        </select>
-        <select
+        </AdminSelect>
+        <AdminSelect
           value={license}
           onChange={(e) => setLicense(e.target.value)}
           className="bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm"
@@ -186,7 +187,7 @@ const SuperAdminAdmins = () => {
           <option value="trial">Trial</option>
           <option value="active">Licensed</option>
           <option value="expired">Expired</option>
-        </select>
+        </AdminSelect>
       </div>
 
       <div className="border border-white/10 overflow-x-auto table-scroll">

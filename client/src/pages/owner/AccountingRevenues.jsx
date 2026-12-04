@@ -5,7 +5,7 @@ import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
 import { carLabel, formatMoney, toInputDate, inputClass, labelClass } from './AccountingLedgerPage'
-import { VehicleSelect } from '../../admin/ui'
+import { AdminSelect, VehicleSelect } from '../../admin/ui'
 import { downloadXlsx } from '../../utils/downloadXlsx'
 import DateField from '../../components/calendar/DateField'
 
@@ -80,7 +80,7 @@ const AccountingRevenues = () => {
         </label>
         <label className="min-w-[10rem] text-sm">
           <span className={labelClass}>{t('admin.accounting.paymentStatus')}</span>
-          <select
+          <AdminSelect
             value={paymentStatus}
             onChange={(e) => { setPage(1); setPaymentStatus(e.target.value) }}
             className={inputClass}
@@ -91,7 +91,7 @@ const AccountingRevenues = () => {
                 {t(`admin.accounting.bookingPaymentStatuses.${s}`)}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </label>
         <label className="min-w-[12rem] flex-1 text-sm">
           <span className={labelClass}>{t('admin.accounting.vehicle')}</span>

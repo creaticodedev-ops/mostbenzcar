@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../utils/apiError';
 import { customerEmail } from '../../utils/customerEmail';
 import { downloadXlsx } from '../../utils/downloadXlsx';
 import CustomerWorkspace from '../../components/owner/customers/CustomerWorkspace';
+import { AdminSelect } from '../../admin/ui'
 import {
   LIST_FILTERS,
   SMART_TONES,
@@ -157,23 +158,23 @@ const Customers = () => {
               onSubmit={(e) => { e.preventDefault(); setApplied({ ...filters }); }}
               className={`mb-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 crm-surface ${selected ? 'hidden xl:grid' : ''}`}
             >
-              <select className="admin-input" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+              <AdminSelect className="admin-input" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
                 <option value="">{t('admin.customers.allStatuses')}</option>
                 <option value="new">{t('admin.customers.loyalty.new')}</option>
                 <option value="regular">{t('admin.customers.regular')}</option>
                 <option value="vip">{t('admin.customers.vip')}</option>
                 <option value="blacklisted">{t('admin.customers.blacklist')}</option>
-              </select>
+              </AdminSelect>
               <input className="admin-input" placeholder={t('admin.customers.city')} value={filters.city} onChange={(e) => setFilters({ ...filters, city: e.target.value })} />
               <input type="number" min="0" className="admin-input" placeholder={t('admin.customers.minBookings')} value={filters.minBookings} onChange={(e) => setFilters({ ...filters, minBookings: e.target.value })} />
               <input type="number" min="0" className="admin-input" placeholder={t('admin.customers.minSpending')} value={filters.minSpent} onChange={(e) => setFilters({ ...filters, minSpent: e.target.value })} />
-              <select className="admin-input" value={filters.sortBy} onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}>
+              <AdminSelect className="admin-input" value={filters.sortBy} onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}>
                 <option value="lastBookingAt">{t('admin.customers.sortLast')}</option>
                 <option value="totalSpent">{t('admin.customers.sortSpent')}</option>
                 <option value="totalReservations">{t('admin.customers.sortBookings')}</option>
                 <option value="rating">{t('admin.customers.sortRating')}</option>
                 <option value="name">{t('admin.customers.sortName')}</option>
-              </select>
+              </AdminSelect>
               <button type="button" onClick={() => { setFilters(emptyFilters); setApplied(emptyFilters); }} className="admin-btn admin-btn-secondary">
                 {t('admin.customers.clear')}
               </button>

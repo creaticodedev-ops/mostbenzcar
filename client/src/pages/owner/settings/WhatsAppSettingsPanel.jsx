@@ -86,12 +86,14 @@ const WhatsAppSettingsPanel = ({
         <div className="space-y-5">
           <Field label={t('admin.settings.reservationNumber')} hint={t('admin.settings.reservationHelp')}>
             <PhoneInput
+              variant="admin"
               value={form.whatsappReservationNumber}
               onChange={(phone) => setForm((f) => ({ ...f, whatsappReservationNumber: phone }))}
             />
           </Field>
           <Field label={t('admin.settings.confirmationNumber')} hint={t('admin.settings.confirmationHelp')}>
             <PhoneInput
+              variant="admin"
               value={form.whatsappConfirmationNumber}
               onChange={(phone) => setForm((f) => ({ ...f, whatsappConfirmationNumber: phone }))}
             />

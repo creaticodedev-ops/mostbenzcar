@@ -1,6 +1,6 @@
 import React from 'react'
 import DocumentGenerationOverlay from '../DocumentGenerationOverlay'
-import { AdminDrawer } from '../../admin/ui'
+import { AdminSelect, AdminDrawer } from '../../admin/ui'
 
 const inputClass = 'admin-input'
 const labelClass = 'admin-label'
@@ -139,14 +139,14 @@ const DocumentEditPanel = ({
               ))}
               <div className="space-y-1 max-w-xs">
                 <label className={labelClass}>{t('admin.documents.pageSize')}</label>
-                <select
+                <AdminSelect
                   className={inputClass}
                   value={sections?.pageSize || 'A4'}
                   onChange={(e) => setSections((s) => ({ ...s, pageSize: e.target.value }))}
                 >
                   <option value="A4">A4</option>
                   <option value="Letter">Letter</option>
-                </select>
+                </AdminSelect>
               </div>
             </div>
           )}

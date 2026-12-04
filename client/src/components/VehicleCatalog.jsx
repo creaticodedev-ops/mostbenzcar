@@ -6,7 +6,8 @@ import { assets } from '../assets/assets'
 import { compareCarsForDisplay, groupCarsByCategory } from '../utils/vehicleCategories'
 import { getDisplayDailyPrices, getPromotionBadgeLabel } from '../utils/promotionDisplay'
 import { carDisplayName } from '../utils/carDisplay'
-import { IconArrowRight, IconCar, IconFuel, IconGear, IconUsers } from './home/icons'
+import { applyPhotoFit } from '../utils/photoFit'
+import { IconArrowRight, IconCalendar, IconCar, IconFuel, IconGear, IconUsers } from './home/icons'
 import './vehicleCatalog.css'
 
 const PAGE_LIMIT = 8
@@ -168,10 +169,11 @@ const VehicleCatalog = () => {
                       <img
                         src={carImage(car)}
                         alt=""
-                        width="640"
-                        height="360"
+                        width="1536"
+                        height="1024"
                         loading="lazy"
                         decoding="async"
+                        onLoad={(event) => applyPhotoFit(event.currentTarget)}
                         onError={(event) => { event.currentTarget.src = assets.car_image1 }}
                       />
                     </button>
@@ -197,11 +199,13 @@ const VehicleCatalog = () => {
                           <span className="catalog-amount"><strong>{currency} {price.final}</strong> <span className="catalog-unit">{t('carCard.perDay')}</span></span>
                         </p>
                         <div className="catalog-actions">
-                          <button type="button" className="catalog-book" onClick={() => openCar(car)}>
-                            {t('catalog.bookNow')}
-                          </button>
                           <button type="button" className="catalog-details" onClick={() => openCar(car)}>
-                            {t('catalog.details')}
+                            {t('cars.details')}
+                            <IconArrowRight size={14} />
+                          </button>
+                          <button type="button" className="catalog-book" onClick={() => openCar(car)}>
+                            <IconCalendar size={14} />
+                            {t('catalog.bookNow')}
                           </button>
                         </div>
                       </div>

@@ -5,7 +5,7 @@ import ConfirmDialog from '../../components/owner/ConfirmDialog'
 import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
-import { AdminDrawer, VehicleSelect } from '../../admin/ui'
+import { AdminSelect, AdminDrawer, VehicleSelect } from '../../admin/ui'
 import { downloadXlsx } from '../../utils/downloadXlsx'
 import DateField from '../../components/calendar/DateField'
 
@@ -237,7 +237,7 @@ const AccountingLedgerPage = ({ config }) => {
         {config.categories ? (
           <label className="text-sm">
             <span className={labelClass}>{t('admin.accounting.category')}</span>
-            <select value={category} onChange={(e) => { setPage(1); setCategory(e.target.value) }} className={inputClass}>
+            <AdminSelect value={category} onChange={(e) => { setPage(1); setCategory(e.target.value) }} className={inputClass}>
               <option value="all">{t('admin.accounting.filterAll')}</option>
               {config.categories.map((c) => (
                 <option key={c} value={c}>
@@ -246,12 +246,12 @@ const AccountingLedgerPage = ({ config }) => {
                     : c}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
         ) : null}
         <label className="text-sm">
           <span className={labelClass}>{t('admin.accounting.paymentStatus')}</span>
-          <select
+          <AdminSelect
             value={paymentStatus}
             onChange={(e) => { setPage(1); setPaymentStatus(e.target.value) }}
             className={inputClass}
@@ -262,7 +262,7 @@ const AccountingLedgerPage = ({ config }) => {
                 {t(`admin.accounting.paymentStatuses.${s}`)}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </label>
         {config.needsCars ? (
           <label className="min-w-[12rem] flex-1 text-sm">
@@ -282,7 +282,7 @@ const AccountingLedgerPage = ({ config }) => {
         {config.needsSamsars ? (
           <label className="min-w-[12rem] flex-1 text-sm">
             <span className={labelClass}>{t('admin.accounting.samsar')}</span>
-            <select
+            <AdminSelect
               value={samsarId}
               onChange={(e) => { setPage(1); setSamsarId(e.target.value) }}
               className={inputClass}
@@ -293,7 +293,7 @@ const AccountingLedgerPage = ({ config }) => {
                   {s.fullName}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
         ) : null}
       </div>

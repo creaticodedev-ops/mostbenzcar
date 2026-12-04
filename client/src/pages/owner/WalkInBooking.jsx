@@ -538,7 +538,7 @@ const WalkInBooking = () => {
             </div>
             <div>
               <label className="admin-label">{t('admin.walkIn.phone')} *</label>
-              <PhoneInput value={form.phone} onChange={(phone) => setField('phone', phone)} required />
+              <PhoneInput variant="admin" value={form.phone} onChange={(phone) => setField('phone', phone)} required />
             </div>
             <div>
               <label className="admin-label">{t('admin.walkIn.email')}</label>

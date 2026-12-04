@@ -20,6 +20,7 @@ import {
   vehicleMeta,
 } from './reservationHelpers'
 import { presentBooking } from '../../../utils/pricing'
+import { AdminSelect } from '../../../admin/ui'
 
 const PenIcon = () => (
   <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -335,7 +336,7 @@ const ReservationDetail = ({
           <Line label={t('admin.bookings.email')}>{email || '—'}</Line>
           <Line label={t('admin.bookings.phone')}>{booking.customerPhone || '—'}</Line>
           <Line label={t('admin.bookings.updateStatus')}>
-            <select
+            <AdminSelect
               className="res-inline-select"
               value={booking.status}
               onChange={(e) => onChangeStatus(e.target.value)}
@@ -346,10 +347,10 @@ const ReservationDetail = ({
               <option value="active">{t('admin.bookings.statuses.active')}</option>
               <option value="completed">{t('admin.bookings.statuses.completed')}</option>
               <option value="cancelled">{t('admin.bookings.statuses.cancelled')}</option>
-            </select>
+            </AdminSelect>
           </Line>
           <Line label={t('admin.bookings.payment')}>
-            <select
+            <AdminSelect
               className="res-inline-select"
               value={booking.paymentStatus || 'pending'}
               onChange={(e) => onChangePayment(e.target.value)}
@@ -358,7 +359,7 @@ const ReservationDetail = ({
               <option value="paid">{t('admin.bookings.paymentLabels.paid')}</option>
               <option value="failed">{t('admin.bookings.paymentLabels.failed')}</option>
               <option value="refunded">{t('admin.bookings.paymentLabels.refunded')}</option>
-            </select>
+            </AdminSelect>
           </Line>
           <Line label={t('admin.bookings.paymentPreference')}>
             {t(`admin.bookings.paymentPreferences.${booking.paymentPreference || 'none'}`)}
@@ -450,10 +451,10 @@ const ReservationDetail = ({
             }}
           />
           <div className="mt-2 flex items-center gap-2">
-            <select className="res-inline-select" value={identityType} onChange={(e) => setIdentityType(e.target.value)}>
+            <AdminSelect className="res-inline-select" value={identityType} onChange={(e) => setIdentityType(e.target.value)}>
               <option value="national_id">{t('admin.bookings.nationalId')}</option>
               <option value="passport">{t('admin.bookings.passport')}</option>
-            </select>
+            </AdminSelect>
           </div>
           <input
             type="file"

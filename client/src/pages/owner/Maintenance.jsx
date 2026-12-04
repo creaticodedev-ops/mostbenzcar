@@ -4,7 +4,7 @@ import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
-import { AdminDrawer, AdminSwitch, CurrencyInput, DrawerSection, FormField, VehicleSelect } from '../../admin/ui'
+import { AdminSelect, AdminDrawer, AdminSwitch, CurrencyInput, DrawerSection, FormField, VehicleSelect } from '../../admin/ui'
 import { downloadXlsx } from '../../utils/downloadXlsx'
 import DateField from '../../components/calendar/DateField'
 import {
@@ -370,7 +370,7 @@ const Maintenance = () => {
               value={filters.plate}
               onChange={(e) => setFilters({ ...filters, plate: e.target.value })}
             />
-            <select
+            <AdminSelect
               className={inputClass}
               value={filters.status}
               onChange={(e) => setFilters({ ...filters, status: e.target.value })}
@@ -379,8 +379,8 @@ const Maintenance = () => {
               <option value="available">{t('admin.fleet.available')}</option>
               <option value="booked">{t('admin.maintenance.rented')}</option>
               <option value="maintenance">{t('admin.maintenance.inShop')}</option>
-            </select>
-            <select
+            </AdminSelect>
+            <AdminSelect
               className={inputClass}
               value={filters.branch}
               onChange={(e) => setFilters({ ...filters, branch: e.target.value })}
@@ -389,7 +389,7 @@ const Maintenance = () => {
               {branches.map((b) => (
                 <option key={b} value={b}>{b}</option>
               ))}
-            </select>
+            </AdminSelect>
             <div className="flex gap-2 sm:col-span-2">
               <button type="submit" className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dull">
                 {t('admin.fleet.apply')}
@@ -725,11 +725,11 @@ const Maintenance = () => {
               ].map(([key, label, type]) => (
                 <FormField key={key} label={label}>
                   {key === 'status' ? (
-                    <select className={inputClass} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                    <AdminSelect className={inputClass} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                       <option value="available">Available</option>
                       <option value="booked">Rented</option>
                       <option value="maintenance">In Maintenance</option>
-                    </select>
+                    </AdminSelect>
                   ) : (
                     <input
                       type={type || 'text'}
@@ -780,16 +780,16 @@ const Maintenance = () => {
               />
             </FormField>
             <FormField label={t('admin.accounting.category')}>
-              <select className={inputClass} value={recordForm.type} onChange={(e) => setRecordForm({ ...recordForm, type: e.target.value })}>
+              <AdminSelect className={inputClass} value={recordForm.type} onChange={(e) => setRecordForm({ ...recordForm, type: e.target.value })}>
                 {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </AdminSelect>
             </FormField>
             <FormField label={t('admin.bookings.status')}>
-              <select className={inputClass} value={recordForm.status} onChange={(e) => setRecordForm({ ...recordForm, status: e.target.value })}>
+              <AdminSelect className={inputClass} value={recordForm.status} onChange={(e) => setRecordForm({ ...recordForm, status: e.target.value })}>
                 <option value="scheduled">Scheduled</option>
                 <option value="in_progress">In progress</option>
                 <option value="completed">Completed</option>
-              </select>
+              </AdminSelect>
             </FormField>
             <FormField label={t('admin.templates.name')} required className="sm:col-span-2">
               <input required className={inputClass} value={recordForm.title} onChange={(e) => setRecordForm({ ...recordForm, title: e.target.value })} />

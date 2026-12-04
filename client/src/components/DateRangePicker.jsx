@@ -28,8 +28,9 @@ import './calendar/calendar.css'
 export { toISODate, parseISODate } from './calendar/calendarUtils'
 
 const CalendarGlyph = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75h-15a.75.75 0 01-.75-.75V6a.75.75 0 01.75-.75z" />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+    <path strokeLinecap="round" d="M8 3.5V7M16 3.5V7M3.5 10h17" />
   </svg>
 )
 
@@ -507,22 +508,13 @@ const DateRangePicker = ({
 
   const nights = start && end ? calcRentalDays(start, end) : 0
 
-  const fieldBase =
-    'booking-tap flex-1 min-w-0 h-[3.75rem] px-4 text-left transition-colors duration-200 rounded-2xl md:rounded-none flex items-center gap-3'
-
   const renderRangeField = (field, label, joined) => {
     const active = open && activeField === field
     const invalid = field === 'start' ? startInvalid : endInvalid
     const draft = field === 'start' ? startDraft : endDraft
     const shell = joined
-      ? `${fieldBase} ${active ? 'bg-sand/50' : 'hover:bg-sand/30'} ${invalid ? 'hdn-cal-trigger is-invalid' : ''}`
-      : `booking-tap flex min-h-12 w-full items-center gap-3 rounded-[0.9rem] border bg-white px-3.5 text-left transition duration-200 ${
-          invalid
-            ? 'border-red-400 shadow-[0_0_0_4px_rgba(180,35,24,0.08)]'
-            : active
-              ? 'border-primary/40 shadow-[0_0_0_4px_rgba(143,31,31,0.08)]'
-              : 'border-borderColor/80 hover:border-ink/15'
-        }`
+      ? `hdn-range-joined${active ? ' is-active' : ''}${invalid ? ' is-invalid' : ''}`
+      : `hdn-range-input${active ? ' is-active' : ''}${invalid ? ' is-invalid' : ''}`
 
     if (appearance === 'hero') {
       return (
@@ -566,7 +558,7 @@ const DateRangePicker = ({
       <div className={shell}>
         <button
           type="button"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-light text-muted ring-1 ring-borderColor/60 cursor-pointer"
+          className="hdn-range-icon"
           aria-label={t('calendar.open')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => openCalendar(field === 'end' && !start ? 'start' : field)}
@@ -690,7 +682,7 @@ const DateRangePicker = ({
   return (
     <div className={`relative ${className}`} ref={wrapRef}>
       {variant === 'split' ? (
-        <div className="grid grid-cols-2 gap-3 min-w-0">
+        <div className="hdn-range-grid">
           {renderRangeField('start', pickupLabel || t('hero.pickupDate'), false)}
           {renderRangeField('end', returnLabel || t('hero.returnDate'), false)}
         </div>

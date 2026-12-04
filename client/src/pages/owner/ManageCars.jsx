@@ -6,9 +6,10 @@ import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
-import { VEHICLE_CATEGORIES } from '../../utils/vehicleCategories'
+import { VEHICLE_CATEGORIES, categoryLabel } from '../../utils/vehicleCategories'
 import { formatLocationsDisplay } from '../../utils/carLocations'
 import { downloadXlsx } from '../../utils/downloadXlsx'
+import { AdminSelect } from '../../admin/ui'
 
 const statusBadge = (car) => {
   if (car.status === 'maintenance') {
@@ -221,17 +222,17 @@ const ManageCars = () => {
           value={filters.plate}
           onChange={(e) => setFilters({ ...filters, plate: e.target.value })}
         />
-        <select
+        <AdminSelect
           className={inputClass}
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
         >
           <option value="">{t('admin.fleet.allStatuses')}</option>
-          <option value="available">Available</option>
-          <option value="booked">Rented</option>
-          <option value="maintenance">In Maintenance</option>
-        </select>
-        <select
+          <option value="available">{t('admin.vehicleStats.statusAvailable')}</option>
+          <option value="booked">{t('admin.vehicleStats.statusRented')}</option>
+          <option value="maintenance">{t('admin.vehicleStats.statusMaintenance')}</option>
+        </AdminSelect>
+        <AdminSelect
           className={inputClass}
           value={filters.branch}
           onChange={(e) => setFilters({ ...filters, branch: e.target.value })}
@@ -242,8 +243,8 @@ const ManageCars = () => {
               {b}
             </option>
           ))}
-        </select>
-        <select
+        </AdminSelect>
+        <AdminSelect
           className={inputClass}
           value={filters.category}
           onChange={(e) => setFilters({ ...filters, category: e.target.value })}
@@ -251,10 +252,10 @@ const ManageCars = () => {
           <option value="">{t('admin.fleet.allCategories')}</option>
           {VEHICLE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {categoryLabel(t, c)}
             </option>
           ))}
-        </select>
+        </AdminSelect>
         <div className="flex flex-col sm:flex-row gap-2 sm:col-span-2 lg:col-span-1">
           <button
             type="submit"

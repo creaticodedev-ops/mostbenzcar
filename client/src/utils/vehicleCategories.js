@@ -12,6 +12,12 @@ export const VEHICLE_CATEGORIES = [
   'Other',
 ]
 
+export const categoryLabel = (t, name) => {
+  const key = `catalog.categories.${name}`
+  const label = typeof t === 'function' ? t(key) : ''
+  return !label || label === key ? name : label
+}
+
 export const categorySortIndex = (category) => {
   const i = VEHICLE_CATEGORIES.findIndex(
     (c) => c.toLowerCase() === String(category || '').toLowerCase()

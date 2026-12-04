@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useI18n } from '../../../i18n/I18nContext'
 import InvoiceComposer from './InvoiceComposer'
 import './invoiceWorkspace.css'
+import { AdminSelect } from '../../../admin/ui'
 
 /**
  * Full-viewport invoice creation workspace matching the premium MOST BENZ CAR reference.
@@ -129,14 +130,14 @@ const InvoiceWorkspace = ({
           <div className="invw-shell-header-actions">
             <label className="invw-kind-select">
               <span className="sr-only">{t('admin.invoices.sectionMode')}</span>
-              <select
+              <AdminSelect
                 value={invoiceKind}
                 onChange={(e) => setKind(e.target.value)}
                 aria-label={t('admin.invoices.sectionMode')}
               >
                 <option value="free">{t('admin.invoices.modeFree')}</option>
                 <option value="reservation">{t('admin.invoices.modeReservation')}</option>
-              </select>
+              </AdminSelect>
             </label>
             <div className="invw-mobile-tabs" role="tablist" aria-label={t('admin.invoices.workspaceTabs')}>
               <button

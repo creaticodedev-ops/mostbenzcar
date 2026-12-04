@@ -6,7 +6,7 @@ import PhoneInput from '../../components/PhoneInput'
 import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { getErrorMessage } from '../../utils/apiError'
-import {
+import { AdminSelect,
   AdminDrawer,
   AdminSwitch,
   CurrencyInput,
@@ -64,7 +64,8 @@ const FieldControl = ({ field, form, setField, t, currency }) => {
           value={value}
           onChange={(phone) => setField(field.name, phone)}
           required={field.required}
-          inputClassName="admin-input min-h-11 h-auto"
+          variant="admin"
+          inputClassName="min-h-11 h-auto"
         />
       </FormField>
     )
@@ -133,7 +134,7 @@ const FieldControl = ({ field, form, setField, t, currency }) => {
           required={field.required}
         />
       ) : field.type === 'select' ? (
-        <select
+        <AdminSelect
           id={id}
           className={inputClass}
           value={value}
@@ -144,7 +145,7 @@ const FieldControl = ({ field, form, setField, t, currency }) => {
               {t(opt.labelKey)}
             </option>
           ))}
-        </select>
+        </AdminSelect>
       ) : (
         <input
           id={id}
@@ -300,7 +301,7 @@ const DirectoryCrudPage = ({ config }) => {
           placeholder={t('admin.directory.searchPlaceholder')}
           className={`${inputClass} sm:max-w-xs`}
         />
-        <select
+        <AdminSelect
           value={status}
           onChange={(e) => {
             setPage(1)
@@ -311,8 +312,8 @@ const DirectoryCrudPage = ({ config }) => {
           <option value="all">{t('admin.directory.filterAll')}</option>
           <option value="active">{t('admin.directory.statusActive')}</option>
           <option value="inactive">{t('admin.directory.statusInactive')}</option>
-        </select>
-        <select
+        </AdminSelect>
+        <AdminSelect
           value={sort}
           onChange={(e) => setSort(e.target.value)}
           className={`${inputClass} sm:max-w-[12rem]`}
@@ -321,7 +322,7 @@ const DirectoryCrudPage = ({ config }) => {
           <option value="createdAt">{t('admin.directory.sortOldest')}</option>
           <option value="name">{t('admin.directory.sortNameAsc')}</option>
           <option value="-name">{t('admin.directory.sortNameDesc')}</option>
-        </select>
+        </AdminSelect>
       </div>
 
       <div className="mt-4 admin-table-wrap">

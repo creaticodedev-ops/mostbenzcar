@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../../utils/apiError'
 import { Field, SettingsCard, StatusPill, settingsUi } from './settingsUi'
 import DateField from '../../../components/calendar/DateField'
+import { AdminSelect } from '../../../admin/ui'
 
 const DEFAULTS = {
   minRentalDays: 1,
@@ -199,12 +200,12 @@ const BookingSettingsPanel = ({ axios, initial, t, onSaved }) => {
         </Field>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t('admin.settings.cancellationFeeType')}>
-            <select className={settingsUi.select} value={form.cancellationFeeType}
+            <AdminSelect className={settingsUi.select} value={form.cancellationFeeType}
               onChange={(e) => set('cancellationFeeType', e.target.value)}>
               <option value="none">{t('admin.settings.feeNone')}</option>
               <option value="fixed">{t('admin.settings.feeFixed')}</option>
               <option value="percent">{t('admin.settings.feePercent')}</option>
-            </select>
+            </AdminSelect>
           </Field>
           <Field
             label={t('admin.settings.cancellationFeeValue')}
@@ -246,11 +247,11 @@ const BookingSettingsPanel = ({ axios, initial, t, onSaved }) => {
         </label>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t('admin.settings.mileageMode')}>
-            <select className={settingsUi.select} value={form.mileageMode}
+            <AdminSelect className={settingsUi.select} value={form.mileageMode}
               onChange={(e) => set('mileageMode', e.target.value)}>
               <option value="unlimited">{t('admin.settings.mileageUnlimited')}</option>
               <option value="limited">{t('admin.settings.mileageLimited')}</option>
-            </select>
+            </AdminSelect>
           </Field>
           <Field label={t('admin.settings.mileageLimit')} hint={t('admin.settings.mileageLimitHint')}>
             <input type="number" min={0} className={settingsUi.input}

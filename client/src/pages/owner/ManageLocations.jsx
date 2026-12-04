@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
 import ConfirmDialog from '../../components/owner/ConfirmDialog'
-import { AdminDrawer, AdminSwitch, CurrencyInput, DrawerSection, FormField } from '../../admin/ui'
+import { AdminSelect, AdminDrawer, AdminSwitch, CurrencyInput, DrawerSection, FormField } from '../../admin/ui'
 
 const emptyForm = {
   name: '',
@@ -226,12 +226,12 @@ const ManageLocations = () => {
               <input type="text" required className="admin-input" value={form.address} onChange={(e) => setLoc({ address: e.target.value })} />
             </FormField>
             <FormField label={t('admin.locations.type')}>
-              <select className="admin-input" value={form.locationType} onChange={(e) => setLoc({ locationType: e.target.value })}>
+              <AdminSelect className="admin-input" value={form.locationType} onChange={(e) => setLoc({ locationType: e.target.value })}>
                 <option value="airport">{t('admin.locations.typeAirport')}</option>
                 <option value="hotel">{t('admin.locations.typeHotel')}</option>
                 <option value="office">{t('admin.locations.typeOffice')}</option>
                 <option value="custom">{t('admin.locations.typeCustom')}</option>
-              </select>
+              </AdminSelect>
             </FormField>
             <FormField label={t('admin.locations.deliveryFee')} hint={t('admin.locations.deliveryFeeHint')}>
               <CurrencyInput currency={money} value={form.deliveryFee} onChange={(deliveryFee) => setLoc({ deliveryFee })} required />

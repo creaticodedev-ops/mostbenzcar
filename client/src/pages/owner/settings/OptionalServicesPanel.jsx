@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../../utils/apiError'
 import { Field, SettingsCard, settingsUi } from './settingsUi'
+import { AdminSelect } from '../../../admin/ui'
 
 const ICONS = ['jawaz', 'baby_seat', 'driver', 'gps', 'shield', 'plus']
 
@@ -113,16 +114,16 @@ export default function OptionalServicesPanel({ axios, initial, t, onSaved }) {
                 <input className={settingsUi.input} value={row.name.es} onChange={(e) => updateLocale(index, 'name', 'es', e.target.value)} />
               </Field>
               <Field label={t('admin.settings.optionalServicesIcon')}>
-                <select className={settingsUi.select} value={row.icon} onChange={(e) => update(index, { icon: e.target.value })}>
+                <AdminSelect className={settingsUi.select} value={row.icon} onChange={(e) => update(index, { icon: e.target.value })}>
                   {ICONS.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
-                </select>
+                </AdminSelect>
               </Field>
               <Field label={t('admin.settings.optionalServicesPricing')}>
-                <select className={settingsUi.select} value={row.pricingType} onChange={(e) => update(index, { pricingType: e.target.value })}>
+                <AdminSelect className={settingsUi.select} value={row.pricingType} onChange={(e) => update(index, { pricingType: e.target.value })}>
                   <option value="fixed">{t('admin.settings.optionalServicesFixed')}</option>
                   <option value="per_day">{t('admin.settings.optionalServicesPerDay')}</option>
                   <option value="quote">{t('admin.settings.optionalServicesQuote')}</option>
-                </select>
+                </AdminSelect>
               </Field>
               <Field label={t('admin.settings.optionalServicesPrice')} hint={t('admin.settings.optionalServicesPriceHint')}>
                 <input

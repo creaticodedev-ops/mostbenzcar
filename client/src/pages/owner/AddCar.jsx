@@ -5,9 +5,9 @@ import { useAppContext } from '../../context/AppContext'
 import { useI18n } from '../../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../../utils/apiError'
-import { VEHICLE_CATEGORIES } from '../../utils/vehicleCategories'
+import { VEHICLE_CATEGORIES, categoryLabel } from '../../utils/vehicleCategories'
 import LocationMultiSelect from '../../components/owner/LocationMultiSelect'
-import { AdminPage, FormField, FormSection, StickyFormFooter } from '../../admin/ui'
+import { AdminSelect, AdminPage, FormField, FormSection, StickyFormFooter } from '../../admin/ui'
 
 const AddCar = () => {
   const { axios, currency, pickupLocations } = useAppContext()
@@ -98,14 +98,15 @@ const AddCar = () => {
       <Title title={t('admin.addCar.title')} subTitle={t('admin.addCar.subtitle')} />
 
       <form onSubmit={onSubmitHandler} className="mt-2 max-w-3xl space-y-5">
-        <FormSection title={t('admin.addCar.uploadHint')} description={t('admin.addCar.assetHint')}>
-          <div className="sm:col-span-2 flex items-center gap-4">
-            <label htmlFor="car-image" className="cursor-pointer">
+        <FormSection title={t('admin.addCar.uploadHint')}>
+          <div className="sm:col-span-2">
+            <label htmlFor="car-image" className="admin-upload">
               <img
                 src={previewUrl || assets.upload_icon}
                 alt=""
-                className="h-20 w-20 rounded-[var(--admin-radius)] object-cover ring-1 ring-[var(--admin-border)]"
+                className="admin-upload-preview"
               />
+              <span>{previewUrl ? t('admin.addCar.replacePhoto') : t('admin.addCar.uploadHint')}</span>
               <input
                 type="file"
                 id="car-image"
@@ -115,11 +116,10 @@ const AddCar = () => {
                 onChange={(e) => setImage(e.target.files[0])}
               />
             </label>
-            <p className="text-sm text-[var(--admin-muted)]">{t('admin.addCar.uploadHint')}</p>
           </div>
         </FormSection>
 
-        <FormSection title={t('admin.addCar.brand') + ' & model'}>
+        <FormSection title={t('admin.addCar.vehicleDetails')}>
           <FormField label={t('admin.addCar.brand')} required>
             <input type="text" required className="admin-input" value={car.brand} onChange={setField('brand')} placeholder="BMW, Mercedes…" />
           </FormField>
@@ -130,12 +130,12 @@ const AddCar = () => {
             <input type="number" required className="admin-input" value={car.year} onChange={setField('year')} placeholder="2025" />
           </FormField>
           <FormField label={t('admin.addCar.category')} required>
-            <select required className="admin-input" value={car.category} onChange={setField('category')}>
-              <option value="">Select a category</option>
+            <AdminSelect required className="admin-input" value={car.category} onChange={setField('category')}>
+              <option value="">{t('admin.addCar.selectCategory')}</option>
               {VEHICLE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>{categoryLabel(t, c)}</option>
               ))}
-            </select>
+            </AdminSelect>
           </FormField>
         </FormSection>
 
@@ -162,21 +162,21 @@ const AddCar = () => {
             <input type="number" min="1" required className="admin-input" value={car.pricePerDay} onChange={setField('pricePerDay')} />
           </FormField>
           <FormField label={t('admin.addCar.transmission')} required>
-            <select required className="admin-input" value={car.transmission} onChange={setField('transmission')}>
-              <option value="">Select a transmission</option>
-              <option value="Automatic">Automatic</option>
-              <option value="Manual">Manual</option>
-              <option value="Semi-Automatic">Semi-Automatic</option>
-            </select>
+            <AdminSelect required className="admin-input" value={car.transmission} onChange={setField('transmission')}>
+              <option value="">{t('admin.addCar.selectTransmission')}</option>
+              <option value="Automatic">{t('carDetails.gearbox.Automatic')}</option>
+              <option value="Manual">{t('carDetails.gearbox.Manual')}</option>
+              <option value="Semi-Automatic">{t('carDetails.gearbox.Semi-Automatic')}</option>
+            </AdminSelect>
           </FormField>
           <FormField label={t('admin.addCar.fuelType')} required>
-            <select required className="admin-input" value={car.fuel_type} onChange={setField('fuel_type')}>
-              <option value="">Select a fuel type</option>
-              <option value="Gas">ESSENCE</option>
-              <option value="Diesel">DIESEL</option>
-              <option value="Electric">Electric</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
+            <AdminSelect required className="admin-input" value={car.fuel_type} onChange={setField('fuel_type')}>
+              <option value="">{t('admin.addCar.selectFuel')}</option>
+              <option value="Gas">{t('carDetails.fuel.Petrol')}</option>
+              <option value="Diesel">{t('carDetails.fuel.Diesel')}</option>
+              <option value="Electric">{t('carDetails.fuel.Electric')}</option>
+              <option value="Hybrid">{t('carDetails.fuel.Hybrid')}</option>
+            </AdminSelect>
           </FormField>
           <FormField label={t('admin.addCar.seats')} required>
             <input type="number" min="1" required className="admin-input" value={car.seating_capacity} onChange={setField('seating_capacity')} />
@@ -189,9 +189,6 @@ const AddCar = () => {
               cities={cities}
               selected={car.locations}
               onChange={(locations) => setCar({ ...car, locations })}
-              label={t('admin.addCar.locations')}
-              selectAllLabel={t('admin.addCar.selectAllLocations')}
-              hint={t('admin.addCar.locationsHint')}
               required
             />
           </div>

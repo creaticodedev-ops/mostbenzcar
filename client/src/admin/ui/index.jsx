@@ -383,9 +383,13 @@ export const SearchSelect = ({
   searchable,
   required,
   id,
+  name,
   disabled = false,
   legend = null,
   rich = false,
+  className = '',
+  density,
+  ariaLabel,
 }) => {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -441,11 +445,12 @@ export const SearchSelect = ({
     const cap = rich ? 420 : 280
     const floor = rich ? 220 : 168
     const maxH = Math.min(cap, Math.max(floor, available))
+    const width = Math.max(rect.width, 260)
     setCoords({
       top: placeAbove ? undefined : rect.bottom + 4,
       bottom: placeAbove ? window.innerHeight - rect.top + 4 : undefined,
-      left: Math.max(gutter, Math.min(rect.left, window.innerWidth - rect.width - gutter)),
-      width: rect.width,
+      left: Math.max(gutter, Math.min(rect.left, window.innerWidth - width - gutter)),
+      width,
       maxHeight: maxH,
     })
     const shell = resolveAdminShell(el)
@@ -636,14 +641,23 @@ export const SearchSelect = ({
     : null
 
   return (
-    <div className={`admin-combobox${open ? ' is-open' : ''}${disabled ? ' is-disabled' : ''}${rich ? ' is-rich' : ''}`} ref={wrapRef}>
-      <input type="hidden" value={value || ''} required={required} readOnly />
+    <div className={`admin-combobox${open ? ' is-open' : ''}${disabled ? ' is-disabled' : ''}${rich ? ' is-rich' : ''}${density ? ` is-${density}` : ''} ${className}`.trim()} ref={wrapRef}>
+      <input
+        className="admin-select-validity"
+        name={name}
+        value={value || ''}
+        required={required || undefined}
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={() => {}}
+      />
       <button
         id={id}
         type="button"
         className="admin-input admin-combobox-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={ariaLabel}
         disabled={disabled}
         onClick={() => {
           if (disabled) return
@@ -660,8 +674,8 @@ export const SearchSelect = ({
           <>
             <ComboThumb src={selected.thumb} mark={selected.mark} />
             <span className="admin-combobox-trigger-copy">
-              <span className="admin-combobox-trigger-label">{selected.label}</span>
-              {selected.hint ? (
+              <span className="admin-combobox-trigger-label">{selected.triggerLabel || selected.label}</span>
+              {selected.hint && !selected.triggerLabel ? (
                 <span className={`admin-combobox-trigger-hint${selected.hintKind === 'code' ? ' is-code' : ''}`}>{selected.hint}</span>
               ) : null}
             </span>
@@ -678,6 +692,72 @@ export const SearchSelect = ({
       </button>
       {panel}
     </div>
+  )
+}
+
+const optionText = (node) => {
+  if (node == null || node === false) return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(optionText).join('')
+  if (React.isValidElement(node)) return optionText(node.props?.children)
+  return ''
+}
+
+const optionsFromNodes = (children) => {
+  const options = []
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return
+    if (child.type === 'optgroup') {
+      React.Children.forEach(child.props.children, (opt) => {
+        if (!React.isValidElement(opt) || opt.type !== 'option') return
+        options.push({
+          value: opt.props.value ?? '',
+          label: optionText(opt.props.children),
+          disabled: Boolean(opt.props.disabled),
+        })
+      })
+      return
+    }
+    if (child.type !== 'option') return
+    options.push({
+      value: child.props.value ?? '',
+      label: optionText(child.props.children),
+      disabled: Boolean(child.props.disabled),
+    })
+  })
+  return options
+}
+
+/** Drop-in replacement for a native select. Keeps the existing onChange event shape. */
+export const AdminSelect = ({
+  value,
+  onChange,
+  children,
+  options,
+  name,
+  className = '',
+  placeholder,
+  'aria-label': ariaLabel,
+  ...rest
+}) => {
+  const parsed = options || optionsFromNodes(children)
+  const density = className.includes('res-inline-select')
+    ? 'inline'
+    : className.includes('fp-select')
+      ? 'compact'
+      : undefined
+  return (
+    <SearchSelect
+      {...rest}
+      name={name}
+      className={className}
+      density={density}
+      ariaLabel={ariaLabel}
+      value={value ?? ''}
+      options={parsed}
+      placeholder={placeholder || parsed.find((option) => String(option.value) === '')?.label || ''}
+      onChange={(next) => onChange?.({ target: { name, value: next } })}
+    />
   )
 }
 

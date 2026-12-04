@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useSuperAdmin, saError } from '../../context/SuperAdminContext'
 import { useI18n } from '../../i18n/I18nContext'
 import PermissionMatrix from '../../components/superadmin/PermissionMatrix'
+import { AdminSelect } from '../../admin/ui'
 import {
   countGranted,
   isFullAccess,
@@ -151,7 +152,7 @@ const SuperAdminPermissions = () => {
               className="w-full bg-[#0a0f14] border border-white/10 px-3 py-2 text-sm outline-none focus:border-cyan-600/60"
             />
             <div className="grid grid-cols-2 gap-2">
-              <select
+              <AdminSelect
                 value={accessFilter}
                 onChange={(e) => setAccessFilter(e.target.value)}
                 className="bg-[#0a0f14] border border-white/10 px-2 py-2 text-xs outline-none focus:border-cyan-600/60"
@@ -159,8 +160,8 @@ const SuperAdminPermissions = () => {
                 <option value="all">{t('superadmin.perms.filterAccessAll')}</option>
                 <option value="full">{t('superadmin.perms.filterAccessFull')}</option>
                 <option value="restricted">{t('superadmin.perms.filterAccessRestricted')}</option>
-              </select>
-              <select
+              </AdminSelect>
+              <AdminSelect
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="bg-[#0a0f14] border border-white/10 px-2 py-2 text-xs outline-none focus:border-cyan-600/60"
@@ -169,7 +170,7 @@ const SuperAdminPermissions = () => {
                 <option value="active">{t('superadmin.perms.filterStatusActive')}</option>
                 <option value="suspended">{t('superadmin.perms.filterStatusSuspended')}</option>
                 <option value="disabled">{t('superadmin.perms.filterStatusDisabled')}</option>
-              </select>
+              </AdminSelect>
             </div>
           </div>
           <ul className="max-h-[28rem] overflow-y-auto divide-y divide-white/5">
